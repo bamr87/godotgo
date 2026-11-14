@@ -34,7 +34,7 @@ These missions set the course; they do not claim the work is finished. They serv
 
 **Non-goals**
 
-- Hand-drawn art (placeholder assets are generated)
+- Hand-drawn art in the sample games and templates (their placeholder assets are generated); a game may commit authored or AI-generated art ([amendment 0003](docs/amendments/0003-authored-and-ai-assets.md))
 - Making the optional Godot AI editor bridge a build input
 
 ## 4. Core features (current)
