@@ -20,4 +20,6 @@ Then replace the placeholder gameplay. Keep the shape:
 - Place art by adding a project entry in `tools/gen_assets.py` and running `python3 tools/gen_assets.py <slug>`. Do not commit hand-made binaries.
 - Write tests under `tests/unit/`, resetting `Game` in `before_each` and `after_each`.
 
+For a retro pixel-art game, add `--template pixel`: a 320×180 pixel-perfect top-down action-RPG starter with gamepad bindings, hearts and a dashing player; `docs/retro-studio.md` covers it and the toolkit (`tools/studio.sh`) for sprites, maps and sound.
+
 `docs/authoring-games.md` is the long form of this, and `games/leap` is the reference implementation.

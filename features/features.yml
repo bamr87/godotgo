@@ -88,3 +88,21 @@ features:
     prd: ["§1.1"]
     surface: docs
     docs: "docs/constitution.md"
+  - id: GODOTGO-011
+    title: "Retro studio toolkit"
+    description: "Pinned, checksum-verified pixel editors (Pixelorama, LibreSprite), map editors (LDtk, Tiled), chiptune and sound-effect tools (Furnace, rFXGen), prototyping engines (LÖVE, TIC-80, Pyxel) and Godot map importers (YATI, godot-ldtk-importer), installed into the workspace by tools/install_studio.sh and run with tools/studio.sh"
+    implemented: true
+    status: shipped
+    prd: [FR6]
+    surface: cli
+    link: "tools/studio.sh"
+    docs: "docs/retro-studio.md"
+  - id: GODOTGO-012
+    title: "Pixel-art game template"
+    description: "tools/new_game.sh --template pixel: a top-down action-RPG starter with pixel-perfect display settings pinned by a test, keyboard and gamepad bindings, hearts, a dashing player and 19 passing tests"
+    implemented: true
+    status: shipped
+    prd: [FR7]
+    surface: cli
+    link: "templates/pixel"
+    docs: "docs/retro-studio.md"

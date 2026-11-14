@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+# Run and wire the retro studio toolkit that tools/install_studio.sh installs.
+#
+# Usage:
+#   tools/studio.sh list                       what is pinned and what is installed
+#   tools/studio.sh <tool> [args...]           launch a tool (pixelorama, ldtk, furnace, ...)
+#   tools/studio.sh godot <project>            the pinned Godot editor on a project
+#   tools/studio.sh doctor                     start each installed tool once, headless
+#   tools/studio.sh addon <name> <project>     copy a Godot importer (yati, ldtk-importer)
+#                                              into a game and enable it
+#   tools/studio.sh desktop [--remove]         menu entries in ~/.local/share/applications
+#
+# Inside a Flatpak sandbox (Claude Code and VS Code on SteamOS) a tool is
+# started on the host, where it gets the real display, GPU, audio and gamepads.
+set -o pipefail
+source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
+cd "$GODOTGO_ROOT"
+
+bin_root="$GODOTGO_ROOT/.studio-bin"
+manifest="$GODOTGO_ROOT/tools/studio-tools.tsv"
+
+die() { echo "studio: $*" >&2; exit 1; }
+usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+
+on_host() {
+	if [ -f /.flatpak-info ] && command -v flatpak-spawn >/dev/null 2>&1; then
+		flatpak-spawn --host --directory="$PWD" "$@"
+	else
+		"$@"
+	fi
+}
+
+rows() { grep -v '^[[:space:]]*#' "$manifest" | grep -v '^[[:space:]]*$'; }
+field() { rows | awk -F'\t' -v n="$1" -v f="$2" '$1 == n { print $f }'; }
+apps() { rows | awk -F'\t' '$3 != "addon" { print $1 }'; }
+
+launcher() {
+	local l="$bin_root/bin/$1"
+	[ -x "$l" ] || die "$1 is not installed: tools/install_studio.sh $1"
+	echo "$l"
+}
+
+# One headless probe per tool: the cheapest invocation that proves the binary
+# and its bundled libraries load, without opening a window. Tools with no such
+# switch (the Electron and Godot-built editors) are reported as unprobed.
+probe_args() {
+	case "$1" in
+		libresprite | tiled | love) echo "--version" ;;
+		furnace) echo "--version" ;;
+		tic80) echo "--cli --version" ;;
+		pyxel) echo "-v" ;;
+		rfxgen) echo "--help" ;;
+		*) echo "" ;;
+	esac
+}
+
+cmd_doctor() {
+	local bad=0 name args out rc
+	for name in $(apps); do
+		if [ ! -x "$bin_root/bin/$name" ]; then
+			printf '  %-12s missing    tools/install_studio.sh %s\n' "$name" "$name"
+			continue
+		fi
+		args="$(probe_args "$name")"
+		if [ -z "$args" ]; then
+			printf '  %-12s installed  (no headless probe; open it with tools/studio.sh %s)\n' "$name" "$name"
+			continue
+		fi
+		# shellcheck disable=SC2086 # args is a fixed word list from probe_args
+		out="$(on_host timeout 20 "$bin_root/bin/$name" $args </dev/null 2>&1)"
+		rc=$?
+		if [ "$rc" -eq 0 ] || { [ "$name" = rfxgen ] && [ -n "$out" ]; }; then
+			printf '  %-12s ok         %s\n' "$name" "$(printf '%s' "$out" | grep -m1 -v '^[[:space:]]*$' | cut -c1-60)"
+		else
+			printf '  %-12s FAILED     exit %s: %s\n' "$name" "$rc" "$(printf '%s' "$out" | tail -1 | cut -c1-80)"
+			bad=1
+		fi
+	done
+	for name in $(rows | awk -F'\t' '$3 == "addon" { print $1 }'); do
+		if [ -f "$GODOTGO_ROOT/vendor/$name/plugin.cfg" ]; then
+			printf '  %-12s ok         Godot addon in vendor/%s\n' "$name" "$name"
+		else
+			printf '  %-12s missing    tools/install_studio.sh %s\n' "$name" "$name"
+		fi
+	done
+	[ "$bad" -eq 0 ] || die "a tool failed to start"
+}
+
+# The directory name under addons/ that each importer's own code expects.
+addon_dir() {
+	case "$1" in
+		yati) echo "YATI" ;;
+		ldtk-importer) echo "ldtk-importer" ;;
+		*) die "no Godot addon called '$1' (try: yati, ldtk-importer)" ;;
+	esac
+}
+
+# Copies, rather than symlinks, because a game that imports .tmx or .ldtk files
+# cannot be checked, tested or exported without its importer: it becomes part of
+# the game's committed source, so CI and every clone have it. The copy carries a
+# provenance note naming the release and licence it came from.
+cmd_addon() {
+	[ $# -eq 2 ] || die "usage: tools/studio.sh addon <yati|ldtk-importer> <project>"
+	local name="$1" proj dir src
+	proj="$(godotgo_resolve "$2")" || exit 2
+	[ "$proj" != framework ] || die "importers belong to games, not to the framework"
+	dir="$(addon_dir "$name")"
+	src="$GODOTGO_ROOT/vendor/$name"
+	[ -f "$src/plugin.cfg" ] || die "$name is not installed: tools/install_studio.sh $name"
+	rm -rf "$proj/addons/$dir"
+	mkdir -p "$proj/addons"
+	cp -R "$src" "$proj/addons/$dir"
+	rm -f "$proj/addons/$dir/.godotgo-version"
+	{
+		echo "Vendored by tools/studio.sh addon from the release pinned in tools/studio-tools.tsv."
+		echo "Do not edit: re-run tools/studio.sh addon $name ${proj#games/} to update it."
+		echo ""
+		echo "name:    $name"
+		echo "version: $(field "$name" 2)"
+		echo "license: $(field "$name" 5)"
+		echo "source:  $(field "$name" 7)"
+		echo "sha256:  $(field "$name" 6)"
+	} >"$proj/addons/$dir/VENDORED.txt"
+	godotgo_set_editor_plugin "$proj/project.godot" "res://addons/$dir/plugin.cfg" on
+	echo "==> $name in $proj/addons/$dir, enabled in project.godot"
+	echo "    verify with: tools/verify.sh ${proj#games/}"
+}
+
+desktop_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+
+cmd_desktop() {
+	local name role f
+	mkdir -p "$desktop_dir"
+	if [ "${1:-}" = --remove ]; then
+		rm -f "$desktop_dir"/godotgo-*.desktop
+		echo "==> removed GodotGo menu entries"
+		return
+	fi
+	for name in $(apps) godot; do
+		if [ "$name" = godot ]; then
+			role="Godot $GODOTGO_GODOT_VERSION editor (workspace pin)"
+			exec_line="$GODOTGO_ROOT/tools/godot.sh --project-manager"
+			[ -x "$GODOTGO_ROOT/.godot-bin/godot" ] || continue
+		else
+			[ -x "$bin_root/bin/$name" ] || continue
+			role="$(field "$name" 4)"
+			exec_line="$bin_root/bin/$name"
+		fi
+		f="$desktop_dir/godotgo-$name.desktop"
+		cat >"$f" <<EOF
+[Desktop Entry]
+Type=Application
+Name=GodotGo: $name
+Comment=$role
+Exec=$exec_line
+Terminal=false
+Categories=Development;Game;Graphics;
+EOF
+		echo "    $f"
+	done
+	echo "==> menu entries written. In Steam: Games > Add a Non-Steam Game to My Library, then pick the 'GodotGo:' entries."
+}
+
+[ $# -ge 1 ] || { usage; exit 2; }
+sub="$1"
+shift
+case "$sub" in
+	-h | --help | help) usage ;;
+	list) exec tools/install_studio.sh --list ;;
+	doctor) cmd_doctor ;;
+	addon) cmd_addon "$@" ;;
+	desktop) cmd_desktop "$@" ;;
+	godot)
+		[ $# -ge 1 ] || die "usage: tools/studio.sh godot <project>"
+		proj="$(godotgo_resolve "$1")" || exit 2
+		shift
+		on_host "$GODOTGO_ROOT/tools/godot.sh" --editor --path "$GODOTGO_ROOT/$proj" "$@"
+		;;
+	*)
+		rows | cut -f1 | grep -qx "$sub" || { usage; exit 2; }
+		l="$(launcher "$sub")"
+		on_host "$l" "$@"
+		;;
+esac
