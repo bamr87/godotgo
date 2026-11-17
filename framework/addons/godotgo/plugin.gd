@@ -8,6 +8,7 @@ extends EditorPlugin
 
 const CUSTOM_TYPES := {
 	"ObjectPool": {"base": "Node", "script": "res://addons/godotgo/util/object_pool.gd"},
+	"SoundBank": {"base": "Node", "script": "res://addons/godotgo/util/sound_bank.gd"},
 	"DebugOverlay": {"base": "CanvasLayer", "script": "res://addons/godotgo/ui/debug_overlay.gd"},
 }
 

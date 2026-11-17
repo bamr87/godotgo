@@ -86,6 +86,29 @@ Transitioning to the current state is a no-op rather than a re-entry, and `state
 
 Rows are padded to a common width, blank leading and trailing lines are dropped, and out-of-bounds reads return `TextGrid.EMPTY` rather than erroring, so a builder can look one cell past the edge without guarding every call.
 
+## Shake, SoundBank and Fx
+
+Three small pieces for the same job: making a hit, a pickup or a clear *feel* like one. They are in the framework because every game wants them and each is the same dozen lines wherever it is written.
+
+`util/shake.gd` is a `RefCounted` trauma model. Hits `add()` trauma, it decays by itself, and `offset()` and `roll()` return smooth noise scaled by trauma **squared**, so a tap barely moves the camera and an explosion throws it. It holds no node; apply the two values to a `Camera2D`, a `Camera3D` or a `Control`:
+
+```gdscript
+var shake := Shake.new()
+shake.add(0.5)                    # something exploded
+# in _process:
+shake.update(delta)
+camera.offset = shake.offset()
+camera.rotation = shake.roll()
+```
+
+The noise is a function of time and a seed, not a fresh random number per frame, so the camera travels rather than teleports and the same seed shakes the same way every run. A finished shake returns exactly zero, so nothing is left a pixel off.
+
+`util/sound_bank.gd` is a `Node` that plays named sounds on a few shared voices. One `AudioStreamPlayer` per sound cuts a sound off each time it retriggers, and thirty pickups in one frame play thirty times as loud; the bank overlaps sounds across `voices` players and refuses to restart the same sound inside `min_interval`. `play(name, pitch_variation)` varies the pitch a little, which is what stops a repeated effect sounding mechanical, and its fourth argument is the pitch that variation spreads around: step it up along a combo and one file becomes a rising run. It also **counts**: `play_count(name)` lets a headless test assert that the hurt sound played once, with no sound card. The retrigger limit is measured in real time, so a test that triggers the same sound twice in one frame counts one; that is the limit doing its job, and a test that means two sets `min_interval` to 0.
+
+Two rules in it exist because of how Godot retires sound. A voice that is still sounding is never cut short to make room; with every voice busy the new sound is counted and not heard. And in a headless run the bank is `silent`: it accepts and counts every sound and starts none. Godot reports any sound still playing when a headless run quits as leaked objects, and `tools/smoke.sh` fails on every warning, so a game that makes a noise in its first second would fail the gate. **Play a game's effects through a `SoundBank`, not a bare `AudioStreamPlayer`**, and that cannot happen.
+
+`util/fx.gd` is four static one-liners for 2D: `Fx.burst()` (a one-shot spray of particles), `Fx.popup()` (text that rises and fades), `Fx.punch()` (a scale pop) and `Fx.flash()` (a colour flash). Each cleans up after itself. `punch` and `flash` remember the node's resting scale and colour the first time they touch it, so retriggering mid-animation restarts from rest instead of ratcheting the node bigger or leaving it tinted. The default flash colour is brighter than white, because tinting a white sprite white does nothing.
+
 ## MaterialMakerLoader
 
 `util/material_maker_loader.gd`, all static. `load_material(dir, name)` returns the exported `.tres` when one exists, and otherwise assembles a `StandardMaterial3D` from whichever PNG maps are next to it. `find_maps(dir, stem)` exposes the discovery step. A packed `_orm.png` is split across the ambient-occlusion, roughness and metallic slots with the right channel selectors, without overriding any map that was exported separately.
@@ -103,6 +126,7 @@ Rows are padded to a common width, blank leading and trailing lines are dropped,
 - `physics_frames(n)` resumes **inside** the physics frame, so an `Input.action_press` right after it counts as just-pressed.
 - `record(signal)` returns an array that fills with emitted arguments and disconnects itself after the test, so nothing leaks into the next one.
 - Anything the dummy DisplayServer cannot do, such as mouse capture, must `skip(reason)` when `is_headless()`.
+- `fast_forward(n)` runs the game `n` times faster than real time for the rest of the test and restores the engine afterwards. It raises the physics tick rate together with `Engine.time_scale`, so every step keeps its normal length and there are simply more of them; the time scale alone stretches each step, and at twelve times a bullet passes through its target. Physics frames are otherwise tied to the wall clock, so this is what lets a bot play a ten-wave round, or a level from spawn to flag, in seconds. Wall-clock time (the `SoundBank` retrigger limit) does not speed up.
 
 Tests may `await`. Autoloads are live, so reset `Game` in `before_each` and `after_each`.
 

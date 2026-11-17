@@ -17,9 +17,12 @@ Why each piece exists and how the pieces fit together is in [the framework guide
 | [tools/check_scripts.gd](#toolscheck_scriptsgd) | `tools/check_scripts.gd` | Loads scripts, scenes and resources to validate them, then exits 1 if any failed. |
 | [tools/new_uid.gd](#toolsnew_uidgd) | `tools/new_uid.gd` | Prints a fresh Godot resource UID for use in hand-written .tscn/.tres files. |
 | [DebugOverlay](#debugoverlay) | `ui/debug_overlay.gd` | A drop-in diagnostics panel: frames per second, the running [`Session`](#session)'s state and the current scene. |
+| [Fx](#fx) | `util/fx.gd` | One-line visual feedback for 2D games: particle bursts, floating text, a scale punch and a colour flash. |
 | [MaterialMakerLoader](#materialmakerloader) | `util/material_maker_loader.gd` | Loads a Material Maker Godot export (StandardMaterial3D .tres) or builds one from PBR maps sitting next to the material. |
 | [ObjectPool](#objectpool) | `util/object_pool.gd` | Reuses instances of a `PackedScene` instead of allocating one per spawn. |
 | [Rng](#rng) | `util/rng.gd` | Deterministic random numbers. |
+| [Shake](#shake) | `util/shake.gd` | Trauma-based screen shake: hits add trauma, trauma decays on its own, and the offset is smooth noise scaled by trauma squared. |
+| [SoundBank](#soundbank) | `util/sound_bank.gd` | Named sound effects played on a small set of shared voices. |
 | [StateMachine](#statemachine) | `util/state_machine.gd` | A small finite state machine for entity behaviour, built from callables so it needs no node hierarchy and can be unit-tested on its own. |
 | [TextGrid](#textgrid) | `util/text_grid.gd` | An ASCII level map parsed into single-character cells. |
 
@@ -205,6 +208,7 @@ Base class for headless unit tests, shared by every project in the workspace. Su
 - `func add_node(node: Node) -> Node` — Adds an existing node to the tree root.
 - `func free_node(node: Variant) -> void` — Queues a node for deletion and waits until it is gone. Accepts an already freed reference (e.g. a node that freed itself) without complaint.
 - `func physics_frames(count: int) -> void` — Waits for `count` physics frames. Resumes inside the physics frame, before nodes process, so Input.action_press calls made right after are seen as "just pressed" by _physics_process in that same frame.
+- `func fast_forward(factor: int) -> void` — Runs the game `factor` times faster than real time for the rest of this test, without making the simulation any coarser. `Engine.time_scale` on its own only stretches each physics step: at twelve times, a bullet crosses in one step what it should cross in twelve and passes straight through its target. Raising the tick rate by the same factor keeps every step at its normal length and simply runs more of them, so the physics a test sees is the physics a player gets. A long round played by a bot takes seconds instead of minutes. Everything driven by the frame delta speeds up, `SceneTreeTimer` included. Wall-clock time does not: `SoundBank.play()`'s retrigger limit still counts real milliseconds. The engine is put back as it was when the test ends; `fast_forward(1)` puts it back sooner.
 - `func record(sig: Signal) -> Array` — Records every emission of `sig` until the test ends. Each entry is the emitted arguments padded with nulls to three items; use size() for counts.
 - `func add_floor_3d() -> StaticBody3D` — Adds a 40 x 1 x 40 static 3D floor on physics layer 1 whose top surface is y = 0.
 - `func add_floor_2d() -> StaticBody2D` — Adds a 2000 x 40 static 2D floor on physics layer 1 whose top edge is y = 0.
@@ -227,6 +231,7 @@ Discovers tests/unit/\*\*/test_\*.gd, instantiates each (must extend GodotGoTest
 ### Constants
 
 - `const TEST_ROOT := "res://tests/unit"`
+- `const AUDIO_DRAIN_SECONDS := 0.25` — Seconds the runner waits before quitting so the audio thread can retire playbacks stopped by the last tests.
 
 ## tools/check_scripts.gd
 
@@ -275,6 +280,34 @@ It builds its own label, so adding the node to a scene is the whole setup and no
 ### Methods
 
 - `func lines() -> PackedStringArray` — The lines the overlay draws, exposed so tests can assert on them without a display.
+
+## Fx
+
+`util/fx.gd` · extends `RefCounted`
+
+One-line visual feedback for 2D games: particle bursts, floating text, a scale punch and a colour flash.
+
+These are the four things every game here wants the moment something is hit, collected or cleared, and each is the same dozen lines wherever it is written. Every effect cleans up after itself, so a caller fires it and forgets it:
+
+```gdscript
+Fx.burst(self, enemy.position, Color.ORANGE_RED)
+Fx.popup(self, enemy.position, "+100", Color.YELLOW)
+Fx.punch(score_label)
+Fx.flash(ship_sprite)
+```
+
+All four are static. `burst()` and `popup()` add a node to `parent`, which must be in the scene tree; `punch()` and `flash()` animate a node that already exists and always return it to where it started, however often they are retriggered.
+
+### Constants
+
+- `const FLASH_COLOR := Color(2.6, 2.6, 2.6, 1.0)` — Brighter than white, so a flash lightens a sprite instead of leaving an already-white one unchanged.
+
+### Methods
+
+- `static func burst(parent: Node, at: Vector2, color: Color, amount: int = 12, speed: float = 140.0, lifetime: float = 0.45, size: float = 3.0) -> CPUParticles2D` — Throws `amount` square particles of `color` outwards from `at` (in `parent`'s local space) and frees them when they have faded. Returns the emitter, or null when `parent` is not in the tree.
+- `static func popup(parent: Node, at: Vector2, text: String, color: Color = Color.WHITE, rise: float = 28.0, lifetime: float = 0.7, font_size: int = 16) -> Label` — Shows `text` at `at`, drifting up by `rise` pixels while it fades over `lifetime` seconds, then frees it. The label is centred on the point. Returns it, or null when `parent` is not in the tree.
+- `static func punch(node: Node, amount: float = 1.3, duration: float = 0.18) -> Tween` — Snaps `node` to `amount` times its resting scale and eases it back over `duration` seconds. `node` is a `Node2D` or a `Control`. Retriggering mid-punch restarts from the resting scale, so a rapid series cannot ratchet the node larger. Returns the tween, or null when the node is not in the tree or has no scale.
+- `static func flash(node: CanvasItem, color: Color = FLASH_COLOR, duration: float = 0.12) -> Tween` — Tints `node` with `color` and fades back to its resting modulate over `duration` seconds: the "this was hit" flash. Returns the tween, or null when the node is not in the tree.
 
 ## MaterialMakerLoader
 
@@ -372,6 +405,90 @@ var wave := rng.pick(["bat", "slime", "ghost"])
 - `func weighted_pick(items: Array, weights: Array) -> Variant` — Picks an element whose chance is proportional to its weight. Non-positive weights are ignored; returns null when nothing is selectable.
 - `func point_in_rect(rect: Rect2) -> Vector2` — A random point inside the given rectangle.
 - `func direction() -> Vector2` — A unit vector with a uniformly random direction.
+
+## Shake
+
+`util/shake.gd` · extends `RefCounted`
+
+Trauma-based screen shake: hits add trauma, trauma decays on its own, and the offset is smooth noise scaled by trauma squared.
+
+Squaring is what makes it feel right. A small knock barely moves the camera and a large one throws it, where a linear shake makes every hit feel alike. The noise is a function of time and a seed rather than a fresh random number per frame, so the camera travels instead of teleporting, and the same seed shakes the same way every run, which keeps it assertable.
+
+It holds no node. Apply the result to whatever should move:
+
+```gdscript
+var shake := Shake.new()
+shake.add(0.5)                      # something exploded
+# in _process:
+shake.update(delta)
+camera.offset = shake.offset()
+camera.rotation = shake.roll()
+```
+
+In 3D, feed the same two values to `Camera3D.h_offset`, `Camera3D.v_offset` and the camera's roll, with a `max_offset` in metres.
+
+### Properties
+
+- `var max_offset := Vector2(14.0, 10.0)` — Offset at full trauma, per axis. Pixels for a 2D camera.
+- `var max_roll := 0.04` — Roll at full trauma, in radians.
+- `var decay := 1.4` — Trauma lost per second. At the default a full shake is gone in under a second.
+- `var frequency := 26.0` — How quickly the noise moves, in lattice points per second. Higher is a buzzier shake, lower a slower sway.
+- `var trauma := 0.0` — The current trauma, from 0.0 (still) to 1.0. Assigning it directly is allowed; `add()` is the usual way in and clamps for you.
+
+### Methods
+
+- `Shake.new(noise_seed: int = 0)`
+- `func add(amount: float) -> void` — Adds `amount` trauma, capped at 1.0. Roughly: 0.2 for a tap, 0.5 for a hit, 0.9 for the thing the whole screen should feel. Negative amounts are ignored so a caller cannot calm a shake by accident.
+- `func update(delta: float) -> void` — Decays the trauma and moves the noise on. Call once per frame.
+- `func is_active() -> bool` — True while there is any shake left to apply.
+- `func strength() -> float` — The trauma squared: the factor every output is scaled by.
+- `func offset() -> Vector2` — The positional offset for this frame, within `max_offset` on each axis. Exactly zero once the trauma has decayed.
+- `func roll() -> float` — The roll for this frame in radians, within `max_roll`.
+- `func stop() -> void` — Ends the shake at once, for a scene change or a pause menu.
+
+## SoundBank
+
+`util/sound_bank.gd` · extends `Node`
+
+Named sound effects played on a small set of shared voices.
+
+A scene with one `AudioStreamPlayer` per sound cuts a sound off every time it retriggers, and thirty pickups collected in one frame play thirty times as loud. A bank fixes both: sounds overlap across `voices` players, and the same sound cannot restart inside `min_interval`.
+
+A voice that is still sounding is never cut short. When every voice is busy the new sound is simply not heard, which with short effects is inaudible, where restarting a voice is not: Godot retires a stopped playback on the audio thread a few frames later, and one stopped in the last moments before the game quits is reported as a leak at exit.
+
+```gdscript
+bank.add(&"coin", preload("res://assets/audio/coin.wav"))
+bank.play(&"coin", 0.08)        # a little pitch variation each time
+bank.play(&"pop", 0.0, 0.0, 1.0 + 0.12 * chain)   # higher with every link
+```
+
+It also counts. `play_count()` says how often a sound was started, so a headless test can assert "the hurt sound played once" without a sound card.
+
+In a headless run the bank is `silent`: it accepts and counts every sound and starts none. That is not a convenience. Godot reports any sound still playing when a headless run quits as leaked objects, so a game that makes a noise in its first second would fail `tools/smoke.sh`, which treats every warning as a failure. Route a game's effects through a bank and that cannot happen.
+
+### Signals
+
+- `signal played(sound: StringName)` — Emitted each time `play()` accepts a sound.
+
+### Properties
+
+- `@export_range(1, 32, 1) var voices := 8` — How many sounds can overlap. A sound asked for while all are busy is counted but not heard.
+- `@export var bus: StringName = &"Master"` — Audio bus every voice plays on.
+- `@export_range(0.0, 1.0, 0.005) var min_interval := 0.03` — Seconds before the same sound may start again. 0 disables the limit. This is real time, not game time: a test that asks for the same sound twice in a row gets it once, so set this to 0 there or wait the interval out.
+- `@export var streams: Dictionary[StringName, AudioStream] = {}` — Sounds available from the start, by name. `add()` registers more.
+- `var muted := false` — While true every `play()` is refused. Counts do not advance. This is the player's "sound off" switch.
+- `var silent := DisplayServer.get_name() == "headless"` — While true sounds are accepted and counted but no voice is started. Defaults to true when there is no display, which is how CI, the test runner and `tools/smoke.sh` run; set it to false to exercise real voices.
+
+### Methods
+
+- `func add(sound: StringName, stream: AudioStream, volume_db: float = 0.0) -> void` — Registers `stream` under `sound`, replacing any earlier one. `volume_db` is that sound's own level, added to whatever `play()` is asked for.
+- `func has(sound: StringName) -> bool` — True when `sound` has been registered.
+- `func sounds() -> Array[StringName]` — Registered sound names, in alphabetical order.
+- `func play(sound: StringName, pitch_variation: float = 0.0, volume_db: float = 0.0, pitch: float = 1.0) -> bool` — Starts `sound`. `pitch_variation` of 0.1 picks a pitch between 0.9 and 1.1, which is what stops a repeated effect sounding like a machine. `pitch` is the pitch that variation is spread around: step it up along a combo (1.0, 1.12, 1.26, a semitone or two each time) and one sound file becomes the rising run that tells a player a chain is building. Returns false, and plays nothing, when the bank is muted, the name is unknown, or the same sound started less than `min_interval` ago. A sound accepted while every voice is busy, or while the bank is `silent`, still returns true and is still counted, so what a test asserts does not depend on how long a sound lasts or where it runs.
+- `func play_count(sound: StringName) -> int` — How many times `sound` has been accepted by `play()` since the bank was created or `reset_counts()` was called.
+- `func total_plays() -> int` — Every sound started so far, summed.
+- `func reset_counts() -> void` — Forgets the counts and the per-sound timers, so a test starts from zero and a new round is not throttled by the last one.
+- `func stop_all() -> void` — Silences every voice at once.
 
 ## StateMachine
 

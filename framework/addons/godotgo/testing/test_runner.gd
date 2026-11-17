@@ -9,6 +9,9 @@ extends SceneTree
 ## runs every test_* method, prints a summary, and exits 1 on any failure.
 
 const TEST_ROOT := "res://tests/unit"
+## Seconds the runner waits before quitting so the audio thread can retire
+## playbacks stopped by the last tests.
+const AUDIO_DRAIN_SECONDS := 0.25
 
 var _filter := ""
 var _total := 0
@@ -47,6 +50,11 @@ func _run_all() -> void:
 	# before the tree shuts down; otherwise Godot reports them as leaks at exit.
 	for i in 3:
 		await process_frame
+	# Sound needs wall-clock time as well. A playback stopped by freeing its
+	# player is retired by the audio thread a few mix cycles later, and headless
+	# frames take no time at all, so a suite that ends on a test with sound in it
+	# would otherwise quit first and report every one of them as leaked.
+	await create_timer(AUDIO_DRAIN_SECONDS).timeout
 	print("")
 	if _failed == 0:
 		print("PASSED: %d tests (%d skipped)" % [_total, _skipped])
