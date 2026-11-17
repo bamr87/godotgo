@@ -48,10 +48,18 @@ probe_args() {
 		libresprite | tiled | love) echo "--version" ;;
 		furnace) echo "--version" ;;
 		tic80) echo "--cli --version" ;;
-		pyxel) echo "-v" ;;
 		rfxgen) echo "--help" ;;
 		*) echo "" ;;
 	esac
+}
+
+# The line of a probe's output worth showing: the first one naming a version,
+# else the first non-blank one, with terminal colour codes stripped. Tools
+# such as Tiled and Furnace log harmless start-up noise before their version.
+probe_summary() {
+	local clean
+	clean="$(printf '%s' "$1" | sed 's/\x1b\[[0-9;]*m//g' | grep -v '^[[:space:]]*$')"
+	{ printf '%s\n' "$clean" | grep -m1 -E '[0-9]+\.[0-9]+' || printf '%s\n' "$clean" | head -1; } | cut -c1-60
 }
 
 cmd_doctor() {
@@ -62,15 +70,22 @@ cmd_doctor() {
 			continue
 		fi
 		args="$(probe_args "$name")"
-		if [ -z "$args" ]; then
+		if [ "$name" = pyxel ]; then
+			# Pyxel's command has no version switch; importing the module from
+			# its own venv proves the wheel and its native library load.
+			out="$(on_host timeout 20 "$bin_root/pyxel/venv/bin/python" -c \
+				'import pyxel; print("Pyxel", pyxel.VERSION)' </dev/null 2>&1)"
+			rc=$?
+		elif [ -z "$args" ]; then
 			printf '  %-12s installed  (no headless probe; open it with tools/studio.sh %s)\n' "$name" "$name"
 			continue
+		else
+			# shellcheck disable=SC2086 # args is a fixed word list from probe_args
+			out="$(on_host timeout 20 "$bin_root/bin/$name" $args </dev/null 2>&1)"
+			rc=$?
 		fi
-		# shellcheck disable=SC2086 # args is a fixed word list from probe_args
-		out="$(on_host timeout 20 "$bin_root/bin/$name" $args </dev/null 2>&1)"
-		rc=$?
 		if [ "$rc" -eq 0 ] || { [ "$name" = rfxgen ] && [ -n "$out" ]; }; then
-			printf '  %-12s ok         %s\n' "$name" "$(printf '%s' "$out" | grep -m1 -v '^[[:space:]]*$' | cut -c1-60)"
+			printf '  %-12s ok         %s\n' "$name" "$(probe_summary "$out")"
 		else
 			printf '  %-12s FAILED     exit %s: %s\n' "$name" "$rc" "$(printf '%s' "$out" | tail -1 | cut -c1-80)"
 			bad=1
