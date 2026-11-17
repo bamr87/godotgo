@@ -36,39 +36,59 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | --- | --- | --- |
 | `Session` round lifecycle, one-shot `objective_reached`, throttled `time_changed`, terminal win/lose | every game | `framework/tests/unit/test_session.gd`, plus each game's `test_game.gd` |
 | Autoload wiring (`Game` extends `Session`) | every game | `games/orb-run/tests/unit/test_assets.gd` asserts the setting and that `Game` is a `Session` |
-| `SaveSystem` versioned slots, refusal of newer schemas, corrupt-file fallback | shift, cascade | `framework/tests/unit/test_save_system.gd` |
-| `ObjectPool` acquire/release, prewarm, caps, lifecycle callbacks, orphan cleanup | swarm, cascade | `framework/tests/unit/test_object_pool.gd` |
-| `StateMachine` enter/exit ordering, `time_in_state`, unknown-state refusal | swarm, cascade | `framework/tests/unit/test_state_machine.gd` |
-| `Rng` determinism, saved state, weighted picks | swarm, cascade | `framework/tests/unit/test_rng.gd` |
-| `TextGrid` parsing, padding, bounds, mutation, round-trip | leap, shift, cascade | `framework/tests/unit/test_text_grid.gd` |
+| `SaveSystem` versioned slots, refusal of newer schemas, corrupt-file fallback | orb-run, leap, swarm, shift, cascade | `framework/tests/unit/test_save_system.gd` |
+| `ObjectPool` acquire/release, prewarm, caps, lifecycle callbacks, orphan cleanup | orb-run, swarm, cascade | `framework/tests/unit/test_object_pool.gd` |
+| `StateMachine` enter/exit ordering, `time_in_state`, unknown-state refusal | orb-run, leap, swarm, cascade | `framework/tests/unit/test_state_machine.gd` |
+| `Rng` determinism, saved state, weighted picks | orb-run, swarm, cascade | `framework/tests/unit/test_rng.gd` |
+| `TextGrid` parsing, padding, bounds, mutation, round-trip | orb-run, leap, shift, cascade | `framework/tests/unit/test_text_grid.gd` |
+| `Shake` trauma that is bounded, decays to exactly zero, travels smoothly and repeats from a seed | swarm, leap, orb-run, shift, cascade | `framework/tests/unit/test_shake.gd` |
+| `SoundBank` polyphony, the retrigger limit, counts a test can assert, never cutting a busy voice, silent when headless | swarm, leap, orb-run, shift, cascade | `framework/tests/unit/test_sound_bank.gd` |
+| `Fx` bursts and popups that free themselves; punches and flashes that always return to rest | swarm, leap, shift, cascade | `framework/tests/unit/test_fx.gd` |
 | `MaterialMakerLoader`, including packed ORM channel splitting | orb-run | `framework/tests/unit/test_material_maker_loader.gd` against generated fixtures, and `games/orb-run/tests/unit/test_assets.gd` against a real 2048 px export |
-| `DebugOverlay` self-built UI, F3 toggle, session readout | template, leap | `framework/tests/unit/test_debug_overlay.gd` |
+| `DebugOverlay` self-built UI, F3 toggle, session readout | the templates and every game | `framework/tests/unit/test_debug_overlay.gd` |
 | `GodotGoTest` helpers: physics frames, signal recording, floors, skips | every suite | every suite |
+| `GodotGoTest.fast_forward`: more game time per real second at an unchanged physics step, restored after each test | swarm, leap, orb-run | `framework/tests/unit/test_fast_forward.gd` |
 
 ## Game feature to the test that proves it
 
 | Feature | Game | Proven by |
 | --- | --- | --- |
-| 3D character controller: gravity, jump, coyote time, sprint, landing speed sampled before `move_and_slide` | orb-run | `test_player.gd` on a real physics floor |
-| `Area3D` pickups, an exit gated on the objective, per-instance materials | orb-run | `test_orb.gd`, `test_exit_portal.gd` |
-| Full 3D round: collect, gate, win, timeout, respawn, restart | orb-run | `test_level.gd` |
-| 2D controller: acceleration, friction, air control, heavier fall, jump buffer | leap | `test_hero.gd` |
-| ASCII levels merged into single collision runs per row | leap | `test_level_builder.gd`, including that the shipped level has a spawn, a goal and ground |
-| One-shot versus re-arming triggers | leap | `test_triggers.gd` |
-| A life budget, hazards, pits, and a goal that is not gated on collectibles | leap | `test_game.gd`, `test_level.gd` |
-| `AnimatableBody2D` platform path and phase offset | leap | `test_moving_platform.gd` |
-| Pooled bullets with a hard ceiling, state-machine enemies, waves reproducible from a seed | swarm | `test_bullet.gd`, `test_enemy.gd`, `test_wave_planner.gd`, `test_arena.gd` playing a full round to a win and to a loss |
-| The wave counter never drifting from the enemies actually on the field | swarm | `test_arena.gd` clears the field mid-round and spawns into a live wave, asserting the ladder still advances |
-| Corner deadlock ending the round instead of stranding it | shift | `test_puzzle.gd`, `test_level.gd` |
-| A pure-logic puzzle core with undo, corner-deadlock detection and no physics node anywhere | shift | `test_puzzle.gd`, and `test_level.gd` asserting the scene contains no `CollisionObject2D` |
-| Levels proven solvable by replaying a stored solution | shift | `test_level_builder.gd` plays a move string through each shipped level |
-| Saved per-level best move counts | shift | `test_progress_store.gd` |
-| Flood-filled groups, gravity and the column slide applied in one pass | cascade | `test_board.gd` against boards written as two lines of ASCII |
-| A pop animation that also locks input, so no pop can land on a cell the rules have already vacated | cascade | `test_board_view.gd`, `test_level.gd` refusing a second pop until the board settles |
-| Tile sprites reused across every board instead of reallocated | cascade | `test_board_view.gd` asserts the pool creates nothing extra after rendering all five levels |
-| The objective counter used as a threshold rather than an ending | cascade | `test_game.gd`: the target is announced once and the round plays on until the board jams |
-| Levels that are either an ASCII file or a seed, both rebuilding identically | cascade | `test_level_builder.gd`, and `test_level.gd` restarting a seeded board |
-| Saved per-level best score, biggest group and perfect clears | cascade | `test_score_store.gd` |
+| An exit gated on the objective, then a second act: the last orb starts a rising hazard and the round is won only at the gate | orb-run | `test_game.gd`, `test_sector.gd` |
+| One rule for every hit: a time penalty, a return to the checkpoint, a grace period, and a loss once the checkpoint is under the hazard | orb-run | `test_game.gd`, `test_sector.gd` |
+| 3D controller: coyote time, a second jump, a dash that suspends gravity, air momentum, landing speed sampled before `move_and_slide` | orb-run | `test_player.gd` on a real physics floor |
+| Sectors written as text through `TextGrid` and built into merged slabs and machinery, with a named error for a bad file | orb-run | `test_sector_def.gd`, `test_sector_builder.gd` |
+| Every shipped sector proven finishable from its text and the player's own numbers: reach, a collecting order, and an escape that stays above the hazard | orb-run | `test_sector_validator.gd` |
+| The validator never accepting a move the controller cannot make | orb-run | `test_traversal.gd` makes the hardest accepted moves with real physics and nothing but button presses |
+| Turrets on a `StateMachine` firing from a capped `ObjectPool`; platform, laser and panel motion as pure maths | orb-run | `test_entities.gd`, `test_sector.gd` |
+| Medals, best times and unlocks saved | orb-run | `test_progress_store.gd` |
+| 2D controller: run, variable jump, coyote time, jump buffer, wall slide and wall jump, one air dash per airtime | leap | `test_hero.gd` on a real physics floor |
+| ASCII levels merged into collision rectangles, with each tile chosen by its neighbours | leap | `test_level_builder.gd` |
+| Each element's rule: springs, crumbling blocks, one-way planks, keys and doors, stomp or be hurt, one-shot versus re-arming triggers | leap | `test_elements.gd` |
+| A heart budget with checkpoints, and a flag that is never gated on coins | leap | `test_game.gd`, `test_level.gd` |
+| Every shipped level proven finishable from the hero's own tuning, and refused once broken | leap | `test_level_validator.gd` |
+| The running game agreeing with that proof | leap | `test_playthrough.gd`: a bot finishes level 1, and the spring cliff, the dash gap, the crystal chain and the ceiling slot are cleared with real physics |
+| `AnimatableBody2D` platform paths as maths, and a camera that follows, looks ahead and stays inside the level | leap | `test_camera_and_platform.gd` |
+| Per-level records that only improve, and the unlock order | leap | `test_records.gd` |
+| A build as pure maths: every upgrade at every rank with no scene, and seeded card draws that never offer a maxed upgrade | swarm | `test_loadout.gd`, `test_upgrades.gd` |
+| Waves bought from a budget and reproducible from a seed, with bosses on waves 5 and 10 | swarm | `test_wave_planner.gd`: planning wave N directly equals planning 1 to N |
+| State-machine enemies (chase, lunge, ranged, bomb) and bosses whose phases are their states | swarm | `test_enemy.gd`, `test_boss.gd` |
+| Three pools with hard ceilings under real load: player bullets, enemy bullets and experience shards | swarm | `test_projectiles.gd`, `test_arena.gd` |
+| A level-up as `pause()`, a choice and `resume()`; the combo; the hull as the failure budget | swarm | `test_game.gd` |
+| A whole round played by a bot to a win (ten waves, both bosses) and to a loss | swarm | `test_arena.gd` in the real main scene, fast-forwarded |
+| The five best runs saved | swarm | `test_score_store.gd` |
+| A pure-logic core: pushing, ice, pits, plates and gates, one-way tiles, teleporters, coloured crates and how they interact, with exact undo and redo | shift | `test_puzzle.gd` |
+| No physics node anywhere in the project | shift | `test_level.gd` asserts the scene contains no `CollisionObject2D` |
+| A solver that finds a shortest solution, proves a board unsolvable and respects its budget, and whose hint is the first move of a shortest path | shift | `test_solver.gd` |
+| All 24 levels replaying their stored solution in exactly par, with par confirmed by a fresh search | shift | `test_campaign.gd` |
+| A stuck board told to the player instead of ending the round | shift | `test_game.gd`, `test_level.gd` |
+| Saved best moves and stars that only improve | shift | `test_progress_store.gd` |
+| Flood-filled groups, gravity and the column slide applied in one pass | cascade | `test_board.gd` against boards written as lines of ASCII |
+| Special tiles earned by big groups, each blast shape, chains and their multiplier, stone and ice | cascade | `test_board_specials.gd` |
+| Animation phases that also lock input (popping, blasting, falling, rising), and tile views reused across every board | cascade | `test_board_view.gd` asserts the uncapped pool creates nothing extra over all sixteen levels |
+| Objectives sized from the board, the objective counter as a threshold, a move budget and banking | cascade | `test_objective.gd`, `test_game.gd` |
+| Every Journey level beatable | cascade | `test_solver.gd` replays a stored solution for each to three stars through the real session |
+| Surge rows as a pure function of seed and index, so a seed replays a run | cascade | `test_surge.gd` |
+| Saved bests, stars, unlocks and the Surge table | cascade | `test_score_store.gd` |
 
 ## Toolchain and integration
 
@@ -92,6 +112,12 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | Claude driver | `tools/claude.sh review leap` found real defects, including a level with no goal flag and an empty test directory that was making verification falsely green |
 | Reviewer subagent | Reviews of the two agent-built games found five real defects in the puzzle (a board could be made unsolvable with nothing detecting it, and a level could win itself while loading) and an invariant hole in the shooter (removing enemies without killing them stranded the wave counter, so the round could be neither won nor lost). All are fixed and covered by tests. |
 | Subagents | `godot-qa` and `gdscript-reviewer` both run against this workspace |
+
+## Sound and the smoke stage
+
+Godot reports any sound that is still playing when a headless run quits as leaked objects (`N ObjectDB instances were leaked at exit`: an `AudioStreamPlayback` per voice and the stream behind it). `tools/smoke.sh` fails on every warning, so a game with a bare `AudioStreamPlayer` sounding 120 frames after boot fails the gate, and whether it does depends on timing. This was measured, not guessed: a sound playing at quit leaked in eight runs of eight, through the framework or without it.
+
+The framework's `SoundBank` is the fix. With no display it is `silent`: it accepts and counts every sound and starts none, so the games may make noise from their first frame, tests can still assert `play_count(&"hurt") == 1`, and nothing is left playing. `framework/tests/unit/test_sound_bank.gd` pins the default. The test runner also waits a quarter of a second before quitting, because a playback stopped by freeing its player is retired by the audio thread a few mix cycles later and headless frames take no time at all.
 
 ## Known noise
 

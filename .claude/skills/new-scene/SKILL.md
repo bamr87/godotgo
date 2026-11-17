@@ -18,4 +18,4 @@ Godot scene files are text and can be written directly, but three things must be
 
 3. **Verify.** `tools/check.sh <project>` re-imports and loads the scene, which catches missing resources, bad paths and wrong `load_steps`. Then boot it: `HEADLESS=1 tools/run.sh <project> res://scenes/<new>.tscn`.
 
-Reference layouts: `games/leap/scenes/hero.tscn` (2D body with sprite and camera), `games/leap/scenes/main.tscn` (exported scene references and audio), `games/orb-run/scenes/player.tscn` (3D body with a camera pivot).
+Reference layouts: `games/swarm/scenes/ship.tscn` (2D body with a sprite sheet and a collision shape), `games/swarm/scenes/main.tscn` (exported scene and resource references, object pools and a sound bank), `games/orb-run/scenes/player.tscn` (3D body with a camera pivot). Leap, Shift and most of Cascade build their nodes in code instead, which is often simpler than a scene file for anything generated from a level.

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://bxkma6kgtqmgn"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/brood.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"brood"
+display_name = "Brood Mother"
+behaviour = &"boss"
+frames = 1
+tint = Color(0.9, 0.35, 0.6, 1)
+radius = 62.0
+max_health = 240
+speed = 58.0
+acceleration = 250.0
+attack_range = 82.0
+attack_damage = 1
+attack_cooldown = 1.0
+spawn_time = 1.4
+score_value = 1000
+xp_value = 14
+shot_speed = 170.0
+phase_thresholds = PackedFloat32Array(0.5)

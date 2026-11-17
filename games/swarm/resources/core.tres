@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://xnix43pu62c1"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/core.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"core"
+display_name = "Hive Core"
+behaviour = &"boss"
+frames = 1
+tint = Color(0.45, 0.6, 1, 1)
+radius = 74.0
+max_health = 600
+speed = 52.0
+acceleration = 250.0
+attack_range = 96.0
+attack_damage = 2
+attack_cooldown = 1.0
+spawn_time = 1.6
+score_value = 3000
+xp_value = 0
+shot_speed = 185.0
+phase_thresholds = PackedFloat32Array(0.66, 0.33)

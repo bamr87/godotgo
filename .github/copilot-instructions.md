@@ -9,7 +9,7 @@ GodotGo is a workspace for building Godot 4 games: a reusable framework, several
 The repository root is **not** a Godot project. A project is any directory with a `project.godot`:
 
 - `framework/` — the shared addon `addons/godotgo` plus its own tests
-- `games/orb-run` (3D), `games/leap` (2D platformer), `games/swarm` (2D shooter), `games/shift` (grid puzzle), `games/cascade` (collapse puzzle)
+- `games/orb-run` (3D gauntlet), `games/leap` (2D platformer), `games/swarm` (2D roguelite shooter), `games/shift` (push-puzzle campaign), `games/cascade` (collapse puzzler)
 - `templates/blank/` — what `tools/new_game.sh` copies
 
 Every game symlinks `addons/godotgo` to `framework/addons/godotgo`.
@@ -32,7 +32,7 @@ Every tool takes a project name (the directory under `games/`, or `framework`); 
 
 ## Architecture
 
-Gameplay rules live in each game's `scripts/game.gd`, a subclass of the framework `Session` registered as the autoload `Game`. Scenes wire themselves to it and react to its signals, so rules are testable without a display. Reuse the framework rather than reimplementing: `Session`, `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `DebugOverlay`, `GodotGoTest`.
+Gameplay rules live in each game's `scripts/game.gd`, a subclass of the framework `Session` registered as the autoload `Game`. Scenes wire themselves to it and react to its signals, so rules are testable without a display. Reuse the framework rather than reimplementing: `Session`, `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `Shake`, `SoundBank`, `Fx`, `DebugOverlay`, `GodotGoTest`. Play sound effects through `SoundBank`, not a bare `AudioStreamPlayer`: a sound still playing when a headless run quits fails `tools/smoke.sh`.
 
 ## Conventions
 

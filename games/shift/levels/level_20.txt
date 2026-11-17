@@ -1,0 +1,11 @@
+title: Round Trip
+par: 58
+solution: DDDLRRRURDDDLDRUURRUULLUURDUDRRRURDDDLDRUURURULLUURDUDDRDL
+
+###########
+#....#....#
+#..1$>...@#
+#*...#..2.#
+#.*.$#....#
+#..2.#..1.#
+###########

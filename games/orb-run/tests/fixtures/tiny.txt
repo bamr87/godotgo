@@ -1,0 +1,20 @@
+name: Tiny
+intro: A fixture.
+time: 30
+gold: 20
+silver: 10
+facing: east
+hazard_start: -4
+hazard_speed: 0.5
+hazard_delay: 1
+pad_height: 4
+
+[height]
+111.2
+111.2
+11..3
+
+[entities]
+S.o..
+.....
+.C..G

@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://dj6mtpbbi0vl3"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/spitter.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"spitter"
+display_name = "Spitter"
+behaviour = &"ranged"
+tint = Color(0.25, 0.8, 0.75, 1)
+radius = 16.0
+max_health = 4
+speed = 95.0
+acceleration = 500.0
+attack_range = 20.0
+attack_damage = 0
+spawn_time = 0.7
+score_value = 50
+xp_value = 3
+preferred_range = 250.0
+windup_time = 0.4
+shot_cooldown = 2.0
+shot_speed = 220.0

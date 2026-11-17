@@ -4,7 +4,7 @@
 		{
 			"id": "project",
 			"type": "promptString",
-			"description": "Project (framework, orb-run, leap, swarm, shift). Empty means all.",
+			"description": "Project (framework, orb-run, leap, swarm, shift, cascade). Empty means all.",
 			"default": ""
 		}
 	],

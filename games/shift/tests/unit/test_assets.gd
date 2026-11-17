@@ -1,96 +1,148 @@
 extends GodotGoTest
-## Import pipeline and project wiring: the generated sprites and sounds, the
-## level text files, resource UIDs, the input map and the display settings the
-## board layout assumes.
+## Project wiring that no other suite would notice breaking: the autoload, the
+## input map on keyboard and pad, the generated art's frame layout, the sounds,
+## and the level files being named in the export presets.
+
+const ACTIONS: Array[StringName] = [
+	&"move_up",
+	&"move_down",
+	&"move_left",
+	&"move_right",
+	&"undo",
+	&"redo",
+	&"restart",
+	&"hint",
+	&"menu",
+	&"next_level",
+	&"mute",
+]
+## Texture path -> its size in pixels: frame count times 16 by 16.
+const TEXTURES := {
+	"floor": Vector2i(16, 16),
+	"wall": Vector2i(16, 16),
+	"wall_front": Vector2i(16, 16),
+	"ice": Vector2i(16, 16),
+	"pit": Vector2i(32, 16),
+	"crates": Vector2i(64, 16),
+	"targets": Vector2i(64, 16),
+	"home": Vector2i(16, 16),
+	"plates": Vector2i(96, 16),
+	"gates": Vector2i(96, 16),
+	"one_way": Vector2i(16, 16),
+	"pads": Vector2i(48, 16),
+	"mover": Vector2i(64, 16),
+	"hint": Vector2i(16, 16),
+	"star_full": Vector2i(16, 16),
+	"star_empty": Vector2i(16, 16),
+	"backdrop": Vector2i(32, 32),
+}
 
 
-func before_each() -> void:
-	Game.reset()
-
-
-func after_each() -> void:
-	Game.reset()
-
-
-func test_generated_textures_import_as_square_tiles() -> void:
-	for name in ["wall", "floor", "target", "crate", "crate_done", "mover"]:
-		var texture := load("res://assets/textures/%s.png" % name) as Texture2D
-		assert_not_null(texture, name)
-		assert_eq(texture.get_size(), Vector2(16, 16), name)
-
-
-func test_generated_audio_imports_as_wav_streams() -> void:
-	for name in ["step", "push", "solved"]:
-		var stream := load("res://assets/audio/%s.wav" % name)
-		assert_is(stream, AudioStreamWAV, name)
-		assert_true(stream.get_length() > 0.0, "%s has audible length" % name)
-
-
-func test_the_main_scene_assigns_every_board_texture() -> void:
-	var level := add_scene(preload("res://scenes/main.tscn")) as Level
-	await tree.process_frame
-	var board := level.board
-	for texture in [
-		board.wall_texture,
-		board.floor_texture,
-		board.target_texture,
-		board.crate_texture,
-		board.crate_done_texture,
-		board.mover_texture
-	]:
-		assert_not_null(texture, "every board texture is wired in the scene")
-	assert_true(board.cell_size >= 8)
-	await free_node(level)
-
-
-func test_level_files_ship_as_readable_text() -> void:
-	for number in range(1, LevelBuilder.level_count() + 1):
-		var path := LevelBuilder.level_path(number)
-		var text := FileAccess.get_file_as_string(path)
-		assert_false(text.is_empty(), path)
-		assert_true(text.contains(LevelBuilder.PLAYER), "%s has a mover" % path)
-		assert_true(text.contains(LevelBuilder.CRATE), "%s has a crate" % path)
-		assert_true(text.contains(LevelBuilder.TARGET), "%s has a target" % path)
-
-
-func test_scenes_carry_uids() -> void:
-	for path in ["res://scenes/main.tscn", "res://scenes/ui/hud.tscn"]:
-		var id := ResourceLoader.get_resource_uid(path)
-		assert_ne(id, ResourceUID.INVALID_ID, "%s has a registered uid" % path)
-		assert_eq(ResourceUID.get_id_path(id), path)
-
-
-func test_project_settings_declare_the_game_wiring() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/main.tscn")
+func test_game_is_the_session_autoload() -> void:
 	assert_eq(ProjectSettings.get_setting("autoload/Game"), "*res://scripts/game.gd")
-	assert_eq(ProjectSettings.get_setting("application/config/name"), "Shift")
-	assert_true(is_instance_valid(Game), "the autoload is instantiated")
+	assert_is(Game, Session)
 
 
-func test_every_input_action_the_level_uses_exists() -> void:
-	for action in ["move_up", "move_down", "move_left", "move_right", "undo", "restart"]:
-		assert_true(InputMap.has_action(action), action)
-	assert_true(InputMap.has_action(&"next_level"))
-	for action: StringName in Level.MOVE_ACTIONS:
-		assert_true(InputMap.has_action(action), "%s is bound" % action)
+func test_the_main_scene_is_the_level() -> void:
+	var path: String = ProjectSettings.get_setting("application/run/main_scene")
+	assert_eq(path, "res://scenes/main.tscn")
+	assert_true(ResourceLoader.exists(path))
 
 
-func test_movement_is_bound_to_both_wasd_and_the_arrow_keys() -> void:
-	var codes: Array[int] = []
-	for event in InputMap.action_get_events(&"move_up"):
-		if event is InputEventKey:
-			codes.append((event as InputEventKey).physical_keycode)
-	assert_true(codes.has(KEY_W), "W")
-	assert_true(codes.has(KEY_UP), "up arrow")
+func test_every_action_is_bound_on_the_keyboard_and_on_a_pad() -> void:
+	for action in ACTIONS:
+		assert_true(InputMap.has_action(action), "no action %s" % action)
+		var keys := 0
+		var pad := 0
+		for event in InputMap.action_get_events(action):
+			if event is InputEventKey:
+				keys += 1
+			elif event is InputEventJoypadButton or event is InputEventJoypadMotion:
+				pad += 1
+		assert_true(keys >= 1, "%s has no key" % action)
+		assert_true(pad >= 1, "%s has no pad binding" % action)
 
 
-func test_the_viewport_is_the_size_the_board_layout_assumes() -> void:
-	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_width")), 960)
-	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_height")), 540)
+func test_movement_is_on_the_stick_and_the_d_pad() -> void:
+	for action: StringName in [&"move_up", &"move_down", &"move_left", &"move_right"]:
+		var buttons := 0
+		var axes := 0
+		for event in InputMap.action_get_events(action):
+			if event is InputEventJoypadButton:
+				buttons += 1
+			elif event is InputEventJoypadMotion:
+				axes += 1
+		assert_eq(buttons, 1, "%s: d-pad" % action)
+		assert_eq(axes, 1, "%s: stick" % action)
+
+
+func test_the_generated_art_has_the_frames_the_view_expects() -> void:
+	for stem: String in TEXTURES:
+		var texture := load("res://assets/textures/%s.png" % stem) as Texture2D
+		assert_not_null(texture, stem)
+		if texture != null:
+			assert_eq(Vector2i(texture.get_size()), TEXTURES[stem], stem)
+
+
+func test_the_view_asks_for_as_many_frames_as_the_sheets_hold() -> void:
+	assert_eq(BoardView.MOVER_FRAMES.size(), 4)
+	assert_eq(BoardView.CRATES_TEXTURE.get_width() / BoardView.TILE, Puzzle.MAX_COLOURS + 1)
+	assert_eq(BoardView.TARGETS_TEXTURE.get_width() / BoardView.TILE, Puzzle.MAX_COLOURS + 1)
+	assert_eq(BoardView.PLATES_TEXTURE.get_width() / BoardView.TILE, Puzzle.MAX_COLOURS * 2)
+	assert_eq(BoardView.GATES_TEXTURE.get_width() / BoardView.TILE, Puzzle.MAX_COLOURS * 2)
 	assert_eq(
-		int(
-			ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter")
-		),
-		0,
-		"nearest-neighbour, so 16 px tiles stay crisp when scaled up"
+		BoardView.PADS_TEXTURE.get_width() / BoardView.TILE, LevelBuilder.TELEPORTERS.length()
 	)
+
+
+func test_pixel_art_is_drawn_unfiltered() -> void:
+	var setting := "rendering/textures/canvas_textures/default_texture_filter"
+	assert_eq(ProjectSettings.get_setting(setting), 0)
+
+
+func test_every_sound_is_a_real_clip() -> void:
+	assert_true(Level.SOUNDS.size() >= 16)
+	for sound: StringName in Level.SOUNDS:
+		var stream := Level.SOUNDS[sound] as AudioStreamWAV
+		assert_not_null(stream, String(sound))
+		if stream != null:
+			assert_true(stream.get_length() > 0.02, "%s is empty" % sound)
+			assert_true(stream.get_length() < 1.5, "%s is too long for an effect" % sound)
+
+
+func test_the_level_files_are_named_in_every_export_preset() -> void:
+	# A .txt is not an imported resource, so "all_resources" leaves it out and
+	# the exported game would boot into an empty board.
+	var presets := FileAccess.get_file_as_string("res://export_presets.cfg")
+	assert_false(presets.is_empty())
+	var names := presets.count("[preset.") - presets.count(".options]")
+	assert_true(names >= 1)
+	assert_eq(presets.count('include_filter="levels/*.txt"'), names)
+
+
+func test_the_symbol_table_has_no_character_meaning_two_things() -> void:
+	var symbols := (
+		LevelBuilder.WALL
+		+ LevelBuilder.FLOOR
+		+ LevelBuilder.ICE
+		+ LevelBuilder.PIT
+		+ LevelBuilder.FILLED_PIT
+		+ LevelBuilder.TARGET
+		+ LevelBuilder.CRATE
+		+ LevelBuilder.CRATE_ON_TARGET
+		+ LevelBuilder.MOVER
+		+ LevelBuilder.MOVER_ON_TARGET
+		+ LevelBuilder.COLOUR_CRATES
+		+ LevelBuilder.COLOUR_TARGETS
+		+ LevelBuilder.PLATES
+		+ LevelBuilder.GATES
+		+ LevelBuilder.ONE_WAYS
+		+ LevelBuilder.TELEPORTERS
+	)
+	var seen := {}
+	for symbol in symbols:
+		assert_false(seen.has(symbol), "'%s' is used twice" % symbol)
+		seen[symbol] = true
+	assert_eq(LevelBuilder.COLOUR_CRATES.length(), Puzzle.MAX_COLOURS)
+	assert_eq(LevelBuilder.PLATES.length(), Puzzle.MAX_COLOURS)
+	assert_eq(LevelBuilder.ONE_WAYS.length(), Puzzle.DIRECTIONS.size())

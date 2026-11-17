@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://cer0tuv1g7dj4"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/splitter.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"splitter"
+display_name = "Splitter"
+behaviour = &"chase"
+tint = Color(0.45, 0.84, 0.45, 1)
+radius = 16.0
+max_health = 6
+speed = 95.0
+acceleration = 500.0
+attack_range = 34.0
+attack_damage = 1
+attack_cooldown = 0.9
+spawn_time = 0.7
+score_value = 50
+xp_value = 2
+split_into = &"mite"
+split_count = 3

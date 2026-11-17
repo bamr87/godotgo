@@ -19,7 +19,7 @@ repo: bamr87/godotgo
 features:
   - id: GODOTGO-001
     title: "Framework addon with zero-dependency test runner"
-    description: "Framework addon with zero-dependency test runner"
+    description: "Framework addon (Session, SaveSystem, ObjectPool, StateMachine, Rng, TextGrid, MaterialMakerLoader, DebugOverlay; Shake, SoundBank and Fx for screen shake, countable sound effects and one-line visual feedback) with a zero-dependency headless test runner that can fast-forward game time"
     implemented: true
     status: shipped
     prd: [TBD]
@@ -28,7 +28,7 @@ features:
     docs: "README.md"
   - id: GODOTGO-002
     title: "Sample games: orb-run, leap, swarm, shift, cascade"
-    description: "Sample games: orb-run, leap, swarm, shift, cascade"
+    description: "Five complete games, each on keyboard, mouse and gamepad: orb-run (first-person 3D gauntlet in two acts over five sectors: collect the orbs, then escape a rising hazard), leap (six-level precision platformer with wall jump, air dash, enemies, keys and medals), swarm (wave-survival roguelite shooter with seven enemy kinds, two bosses and fifteen draftable upgrades), shift (24-level push-puzzle campaign with six mechanics, hints and par from a built-in solver), cascade (collapse puzzler with chaining special tiles, sixteen Journey levels and an endless Surge mode). Every shipped level is proven finishable by the test suite"
     implemented: true
     status: shipped
     prd: [TBD]

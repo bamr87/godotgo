@@ -1,0 +1,8 @@
+abcdabcdab
+bcdabcdabc
+cdaaaaaabd
+dabaaaabcd
+abcd*dabcd
+bcdabcdabc
+cdabcdabcd
+dabcdabcda

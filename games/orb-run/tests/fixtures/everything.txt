@@ -1,0 +1,23 @@
+name: Everything
+time: 90
+gold: 60
+silver: 40
+facing: south
+hazard_start: -6
+hazard_speed: 0.3
+hazard_delay: 2
+pad_height: 5
+
+[height]
+1111111111
+1111111111
+11112.3333
+1111..3333
+2222..3355
+
+[entities]
+S.>.o.T...
+.J.z.....o
+.C.11.X...
+.K.....v..
+o.<...^..G
