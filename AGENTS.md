@@ -65,6 +65,7 @@ Optional lint and format: `python3 -m venv .venv && .venv/bin/pip install "gdtoo
 | `games/swarm/` | 2D arena shooter: pooled bullets, state-machine enemies, seeded waves |
 | `games/shift/` | Grid puzzle: pure-logic core, undo, saved progress, no physics |
 | `games/cascade/` | Collapse puzzle: pooled tile views, a board state machine, levels from ASCII or a seed |
+| `games/shellkeep/` | 3D dungeon crawl that teaches the command line: a shell and filesystem as pure logic, rooms drawn from data, a port kit in `port/` |
 | `templates/blank/` | What `tools/new_game.sh` copies to start a new game |
 | `tools/` | The project-aware scripts above ([tools/README.md](tools/README.md)) |
 | `tests/` | The tooling's own tests, no Godot needed: `test_cli.sh` (the tools' command-line contract, run against stand-in engines in a scratch copy of `tools/`) and `test_tools.py` (stdlib `unittest`: the asset, docs-index and API generators, run by `ci.yml`'s `standard` job) |

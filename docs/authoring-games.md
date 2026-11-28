@@ -91,6 +91,8 @@ Each sample puts a different part of the framework on the critical path; [verifi
 - **shift** (grid): `Puzzle` is a `RefCounted` holding every rule, including undo and corner-deadlock detection, with no physics node anywhere in the project; `LevelBuilder` reads four ASCII levels through `TextGrid`, `BoardView` draws them, and `ProgressStore` keeps per-level best move counts in a `SaveSystem` slot.
 - **cascade** (2D grid): `Board` is a `RefCounted` holding every rule, and `settle()` does gravity and the column slide in one pass so a tile is only ever told its final cell. `BoardView` draws it from an **uncapped** `ObjectPool` of tiles — a cap would leave real tiles undrawn, the opposite of Swarm's bullets — and sequences each pop with a `StateMachine` whose states double as the input lock. Levels are either ASCII through `TextGrid` or a seeded `Rng`, so a restart replays the same board either way. The session's objective counter is a *threshold*, not an ending: `objective_reached` fires as the target is crossed and the round runs on until the board jams.
 
+- **shellkeep** (3D): the game is a shell before it is a scene. `Vfs`, `ProcTable` and `Shell` are `RefCounted` classes with no engine API; the dungeon is a text manifest (`dungeon/keep.txt`) read by `DungeonLoader`; the `Game` session turns commands into quests and is driven entirely through `Game.run_line()`, so a test wins the shipped keep by typing. `RoomScene` describes what a room shows as plain data and `RoomView` draws it from boxes; monsters are a `StateMachine`; the tome's filler comes from a seeded `Rng`. `PortKit` exports the neutral half as JSON, with a transcript a port must reproduce ([PORTING.md](../games/shellkeep/PORTING.md)).
+
 ## Physics layers
 
 Keep the shared meaning so a reader moving between games is never surprised: 1 `world`, 2 `player`, 3 `pickups`, 4 `triggers`, and game-specific layers from 5 up. Declare them in `project.godot` under `[layer_names]`.
@@ -102,6 +104,12 @@ tools/verify.sh dodge
 ```
 
 Check imports the project and loads every script, scene and resource inside a live `SceneTree`, then runs gdlint and `gdformat --check`. Test runs the suite. Smoke boots the main scene without a window and fails on any error or warning. CI runs the same three commands in a container for every project.
+
+## Documenting a game
+
+A game's `README.md` says what it is, how it plays and what part of the framework it is here to prove; the scaffolder writes the first one. A game that people or agents are expected to keep improving also carries a `CONTRIBUTING.md` beside it: the rules that must keep holding and the test behind each, a recipe for each kind of change, the known gaps, and a short list of where the game should go next. [games/shellkeep/CONTRIBUTING.md](../games/shellkeep/CONTRIBUTING.md) is the model.
+
+That file is also what the improvement loops read. `tools/claude.sh improve <game>` and the fleet hub's weekly evolution pass both start from the game's own documents, so a direction written there is one an agent can pick up, and a rule written there is one it will be held to.
 
 ## When to change the framework
 

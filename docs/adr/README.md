@@ -17,3 +17,4 @@ This directory records decisions for godotgo that are hard to reverse: the stack
 | ID | Title | Status |
 | --- | --- | --- |
 | 0001 | [Record architecture decisions](0001-record-architecture-decisions.md) | accepted |
+| 0002 | [Shellkeep ships an original dungeon and an engine-neutral core](0002-shellkeep-original-content.md) | proposed |

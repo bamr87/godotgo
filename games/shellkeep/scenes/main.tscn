@@ -1,0 +1,52 @@
+[gd_scene load_steps=8 format=3 uid="uid://jerworg05p8t"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="Script" path="res://scripts/room_view.gd" id="2_room"]
+[ext_resource type="PackedScene" uid="uid://ddyffex5ir6e2" path="res://scenes/player.tscn" id="3_player"]
+[ext_resource type="PackedScene" uid="uid://b4bef80qppqk4" path="res://scenes/ui/hud.tscn" id="4_hud"]
+[ext_resource type="PackedScene" uid="uid://cf20a7k5wjs0s" path="res://scenes/ui/terminal.tscn" id="5_terminal"]
+[ext_resource type="Script" path="res://addons/godotgo/ui/debug_overlay.gd" id="6_debug"]
+
+[sub_resource type="Environment" id="Environment_keep"]
+background_mode = 1
+background_color = Color(0.01, 0.01, 0.02, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.5, 0.56, 0.72, 1)
+ambient_light_energy = 0.2
+tonemap_mode = 2
+glow_enabled = true
+fog_enabled = true
+fog_light_color = Color(0.02, 0.02, 0.04, 1)
+fog_density = 0.025
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_main")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_keep")
+
+[node name="Room" type="Node3D" parent="."]
+script = ExtResource("2_room")
+
+[node name="Player" parent="." instance=ExtResource("3_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1.5)
+
+[node name="HUD" parent="." instance=ExtResource("4_hud")]
+
+[node name="Terminal" parent="." instance=ExtResource("5_terminal")]
+
+[node name="Overlay" type="CanvasLayer" parent="."]
+layer = 3
+
+[node name="Flash" type="ColorRect" parent="Overlay"]
+unique_name_in_owner = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 0)
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("6_debug")
