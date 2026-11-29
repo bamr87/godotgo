@@ -1,6 +1,6 @@
 ---
 name: framework
-description: Reference for the shared GodotGo framework API (Session, SaveSystem, ObjectPool, StateMachine, Rng, TextGrid, DebugOverlay, GodotGoTest). Use before writing gameplay code in any project, or when deciding whether something belongs in a game or in the framework.
+description: Reference for the shared GodotGo framework API (Session, SaveSystem, ObjectPool, StateMachine, Rng, TextGrid, Shake, SoundBank, Fx, DebugOverlay, GodotGoTest). Use before writing gameplay code in any project, or when deciding whether something belongs in a game or in the framework.
 allowed-tools: Read Glob Grep
 ---
 
@@ -44,13 +44,25 @@ Deterministic randomness: `Rng.new(seed)`, `reseed`, `get_state`/`set_state`, `r
 
 ASCII level maps. `TextGrid.parse(text)`, `TextGrid.from_file(path)`, `at`, `cell`, `set_at`, `find_first`, `find_all`, `find_any`, `count`, `in_bounds`, `clone`, `to_text`. Out-of-bounds reads return `TextGrid.EMPTY` rather than erroring.
 
+## Shake (`util/shake.gd`)
+
+A RefCounted trauma model for screen shake, holding no node. `Shake.new(seed)`, `add(amount)` (0.2 a tap, 0.5 a hit, 0.9 the big one; capped at 1), `update(delta)` once a frame, then apply `offset()` (a Vector2 within `max_offset`) and `roll()` (radians within `max_roll`) to a camera. Output scales with trauma squared and is exactly zero once decayed. `trauma`, `decay`, `frequency`, `is_active()`, `strength()`, `stop()`.
+
+## SoundBank (`util/sound_bank.gd`)
+
+A Node that plays named sounds on shared voices. `add(name, stream, volume_db)` or the exported `streams` dictionary, then `play(name, pitch_variation, volume_db, pitch)` (raise `pitch` along a chain for a rising run from one file), which returns false when muted, unknown, or the same sound started less than `min_interval` ago. `play_count(name)`, `total_plays()` and the `played` signal make sound assertable headlessly. `voices`, `bus`, `muted`, `silent`, `has`, `sounds()`, `reset_counts()`, `stop_all()`. Headless, the bank is `silent`: it counts every sound and starts none, because Godot reports a sound still playing at a headless quit as a leak and `tools/smoke.sh` fails on it. Use a bank rather than a bare `AudioStreamPlayer` for effects.
+
+## Fx (`util/fx.gd`)
+
+Static one-line feedback for 2D, each cleaning up after itself: `Fx.burst(parent, at, color, amount, speed, lifetime, size)`, `Fx.popup(parent, at, text, color, rise, lifetime, font_size)`, `Fx.punch(node, amount, duration)` and `Fx.flash(node, color, duration)`. `burst` and `popup` need a parent that is in the tree and return the node they added; `punch` and `flash` return the tween and always settle back at the node's resting scale and colour.
+
 ## DebugOverlay (`ui/debug_overlay.gd`)
 
 A CanvasLayer that builds its own label. Add the node and press F3. It shows frames per second, the current scene and, when a `Game` autoload exists, the session state, progress, score and clock. `lines()` returns the same text for tests.
 
 ## GodotGoTest (`testing/test_case.gd`)
 
-The test base class. Beyond the `assert_*` family it gives you `add_scene`, `add_node`, `free_node` (tolerates already-freed nodes), `physics_frames(n)`, `record(signal)` (an array that fills with emitted arguments and is disconnected afterwards), `add_floor_2d()`, `add_floor_3d()`, `skip(reason)` and `is_headless()`.
+The test base class. Beyond the `assert_*` family it gives you `add_scene`, `add_node`, `free_node` (tolerates already-freed nodes), `physics_frames(n)`, `record(signal)` (an array that fills with emitted arguments and is disconnected afterwards), `add_floor_2d()`, `add_floor_3d()`, `skip(reason)`, `is_headless()` and `fast_forward(n)`, which runs game time `n` times faster for the rest of the test by raising the tick rate with the time scale (so each physics step is unchanged) and restores the engine afterwards; use it for any test that plays more than a few seconds.
 
 ## Where does code belong?
 
