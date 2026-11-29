@@ -145,6 +145,21 @@ def brick(size: int, base: Pixel, mortar: Pixel) -> Callable[[int, int], Pixel]:
     return shader
 
 
+def flagstone(size: int, base: Pixel, mortar: Pixel) -> Callable[[int, int], Pixel]:
+    """Square paving slabs `size` pixels across, each a slightly different shade."""
+
+    def shader(x: int, y: int) -> Pixel:
+        if x % size == 0 or y % size == 0:
+            return mortar
+        tile = (x // size) * 7 + (y // size) * 13
+        shade = (tile * 37) % 23 - 11
+        if (x * 5 + y * 11) % 17 == 0:
+            shade -= 9
+        return tuple(max(0, min(255, v + shade)) for v in base[:3]) + (base[3],)  # type: ignore[return-value]
+
+    return shader
+
+
 def ring(size: int, color: Pixel, thickness: float = 2.5) -> Callable[[int, int], Pixel]:
     c = (size - 1) / 2.0
     outer = size / 2.0 - 0.5
@@ -341,6 +356,29 @@ def _cascade(base: str) -> None:
     write_wav(os.path.join(audio, "pop.wav"), blip(0.08, 660, 34, gain=0.3))
     write_wav(os.path.join(audio, "fall.wav"), noise_burst(0.14, 30, 5, 0.28))
     write_wav(os.path.join(audio, "clear.wav"), sweep(0.5, 480, 1180, 5, 0.45))
+
+
+@project("games/shellkeep")
+def _shellkeep(base: str) -> None:
+    """Shellkeep's rooms are built in code from boxes, so its art is two tiling
+    greys that each room tints, a crosshair and the health pips."""
+    tex = os.path.join(base, "assets/textures")
+    write_png(os.path.join(tex, "wall.png"), 64, 64, brick(32, (196, 190, 182, 255), (92, 88, 84, 255)))
+    write_png(
+        os.path.join(tex, "floor.png"), 64, 64, flagstone(32, (176, 172, 166, 255), (84, 80, 76, 255))
+    )
+    write_png(os.path.join(tex, "crosshair.png"), 32, 32, crosshair())
+    write_png(os.path.join(tex, "pip_full.png"), 14, 14, disc(14, (226, 82, 88, 255)))
+    write_png(os.path.join(tex, "pip_empty.png"), 14, 14, ring(14, (120, 118, 128, 220), 2.0))
+    audio = os.path.join(base, "assets/audio")
+    write_wav(os.path.join(audio, "type.wav"), blip(0.04, 520, 60, gain=0.18))
+    write_wav(os.path.join(audio, "error.wav"), blip(0.14, 150, 18, square=True, gain=0.22))
+    write_wav(os.path.join(audio, "door.wav"), thud(0.3, 70, 5, 0.6))
+    write_wav(os.path.join(audio, "torch.wav"), noise_burst(0.35, 9, 21, 0.3))
+    write_wav(os.path.join(audio, "quest.wav"), sweep(0.4, 520, 1040, 6, 0.4))
+    write_wav(os.path.join(audio, "hurt.wav"), sweep(0.22, 380, 110, 12, 0.5))
+    write_wav(os.path.join(audio, "slay.wav"), noise_burst(0.25, 16, 8, 0.4))
+    write_wav(os.path.join(audio, "win.wav"), sweep(0.9, 392, 1568, 3, 0.45))
 
 
 # --------------------------------------------------------------------------- #

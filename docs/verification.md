@@ -38,8 +38,8 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | Autoload wiring (`Game` extends `Session`) | every game | `games/orb-run/tests/unit/test_assets.gd` asserts the setting and that `Game` is a `Session` |
 | `SaveSystem` versioned slots, refusal of newer schemas, corrupt-file fallback | shift, cascade | `framework/tests/unit/test_save_system.gd` |
 | `ObjectPool` acquire/release, prewarm, caps, lifecycle callbacks, orphan cleanup | swarm, cascade | `framework/tests/unit/test_object_pool.gd` |
-| `StateMachine` enter/exit ordering, `time_in_state`, unknown-state refusal | swarm, cascade | `framework/tests/unit/test_state_machine.gd` |
-| `Rng` determinism, saved state, weighted picks | swarm, cascade | `framework/tests/unit/test_rng.gd` |
+| `StateMachine` enter/exit ordering, `time_in_state`, unknown-state refusal | swarm, cascade, shellkeep | `framework/tests/unit/test_state_machine.gd` |
+| `Rng` determinism, saved state, weighted picks | swarm, cascade, shellkeep | `framework/tests/unit/test_rng.gd` |
 | `TextGrid` parsing, padding, bounds, mutation, round-trip | leap, shift, cascade | `framework/tests/unit/test_text_grid.gd` |
 | `MaterialMakerLoader`, including packed ORM channel splitting | orb-run | `framework/tests/unit/test_material_maker_loader.gd` against generated fixtures, and `games/orb-run/tests/unit/test_assets.gd` against a real 2048 px export |
 | `DebugOverlay` self-built UI, F3 toggle, session readout | template, leap | `framework/tests/unit/test_debug_overlay.gd` |
@@ -69,6 +69,14 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | The objective counter used as a threshold rather than an ending | cascade | `test_game.gd`: the target is announced once and the round plays on until the board jams |
 | Levels that are either an ASCII file or a seed, both rebuilding identically | cascade | `test_level_builder.gd`, and `test_level.gd` restarting a seeded board |
 | Saved per-level best score, biggest group and perfect clears | cascade | `test_score_store.gd` |
+| A shell that behaves like bash: quoting, variables, wildcards, pipes, redirection, exit codes and about thirty commands with their real error messages | shellkeep | `test_shell.gd`, `test_shell_files.gd`, `test_shell_text.gd`, `test_shell_procs.gd` against a hand-built filesystem |
+| Owners and permission bits that decide what the hero may read, enter, change or run, with `sudo` as the way round them | shellkeep | `test_vfs.gd`, `test_shell_files.gd`, `test_shell.gd` |
+| A dungeon that is a text manifest, shipped winnable | shellkeep | `test_dungeon.gd` loads `dungeon/keep.txt`; `test_game.gd` wins it by typing the walkthrough and checks each quest falls to the command that teaches it |
+| A whole game playable with no scene, and one way to lose that is a rule rather than a timeout | shellkeep | `test_game.gd` through `Game.run_line()`: the crown cannot be taken early or with a forged sigil, and destroying a vital file ends the round |
+| What a room shows decided as data, then drawn | shellkeep | `test_room_scene.gd` with no scene; `test_room_view.gd` on the built room (nothing shown before `ls`, dotfiles after `ls -a`, doors sealed until `cd`, PIDs after `ps`) |
+| A first-person room whose doors are found by arithmetic, not physics areas | shellkeep | `test_room_layout.gd`, `test_room_view.gd` (a touch fires once and survives the room being redrawn) |
+| Two keyboard modes that never leak into each other | shellkeep | `test_main.gd` sends real key events: letters type at the prompt and walk away from it; `test_player.gd` on a physics floor |
+| An engine-neutral core that can be rebuilt elsewhere and checked | shellkeep | `test_port_kit.gd`: the committed `port/*.json` match a fresh export, the transcript replays exactly from the JSON alone, and no engine-free file uses the engine |
 
 ## Toolchain and integration
 

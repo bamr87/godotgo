@@ -1,0 +1,3313 @@
+{
+	"format": "shellkeep-transcript/1",
+	"sessions": [
+		{
+			"name": "walkthrough",
+			"steps": [
+				{
+					"line": "pwd",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "/keep",
+					"err": "",
+					"notes": "Quest complete: Find your bearings (+10 gold)\nNext: The room is dark. List what it holds.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "look",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "ls",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "armoury/  cellar/  crypt/  library/  scroll",
+					"err": "",
+					"notes": "Quest complete: Light the hall (+10 gold)\nNext: There is a scroll here. Read it.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 20,
+					"done": 2,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": true,
+								"text": "armoury/: a directory, still sealed. cd opens a door the first time."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": true,
+								"text": "cellar/: a directory, still sealed. cd opens a door the first time."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": true,
+								"text": "crypt/: barred. You lack permission to enter; ls -l shows its mode."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": true,
+								"text": "library/: a directory, still sealed. cd opens a door the first time."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cat scroll",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "Welcome to the Shellkeep, traveller.\n\nThis keep is a filesystem. Every room is a directory, every thing in a\nroom is a file, and the only magic that works here is the command line.\n\n  ls           lights a room and shows what it holds\n  cat NAME     reads a file aloud, as you just did\n  cd NAME      walks through the door called NAME\n  cd ..        walks back the way you came\n\nFour doors lead from this hall. Begin with the cellar:  cd cellar\n\nLost? Type hint. Curious? Type help, or man and a command's name.",
+					"err": "",
+					"notes": "Quest complete: Read the scroll (+10 gold)\nNext: Walk through the door called cellar.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 30,
+					"done": 3,
+					"state": "PLAYING",
+					"quest": "descend",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": true,
+								"text": "armoury/: a directory, still sealed. cd opens a door the first time."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": true,
+								"text": "cellar/: a directory, still sealed. cd opens a door the first time."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": true,
+								"text": "crypt/: barred. You lack permission to enter; ls -l shows its mode."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": true,
+								"text": "library/: a directory, still sealed. cd opens a door the first time."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd cellar",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "Quest complete: Into the cellar (+10 gold)\nNext: Something in the cellar is hidden. List everything.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 40,
+					"done": 4,
+					"state": "PLAYING",
+					"quest": "unseen",
+					"room": {
+						"title": "The Cellar",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "rat",
+								"label": "",
+								"text": "rat: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "ls -a",
+					"prompt": "hero@keep:/keep/cellar$ ",
+					"out": "./  ../  .alcove/  barrel  scroll",
+					"err": "",
+					"notes": "Quest complete: See the unseen (+10 gold)\nNext: Enter the hidden alcove and run the chest.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 50,
+					"done": 5,
+					"state": "PLAYING",
+					"quest": "loot",
+					"room": {
+						"title": "The Cellar",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": ".alcove",
+								"state": "sealed",
+								"named": true,
+								"text": ".alcove/: a directory, still sealed. cd opens a door the first time."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "barrel",
+								"kind": "barrel",
+								"text": "barrel: a text file. cat reads a file."
+							}
+						],
+						"monsters": [
+							{
+								"name": "rat",
+								"label": "",
+								"text": "rat: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "cd .alcove",
+					"prompt": "hero@keep:/keep/cellar$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar/.alcove",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 50,
+					"done": 5,
+					"state": "PLAYING",
+					"quest": "loot",
+					"room": {
+						"title": "The Alcove",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./coins",
+					"prompt": "hero@keep:/keep/cellar/.alcove$ ",
+					"out": "The lid creaks open. Inside: 50 gold pieces. They are yours now.",
+					"err": "",
+					"notes": "Quest complete: The hidden chest (+10 gold)\nNext: A rat stalks the cellar. Find its PID and end it.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar/.alcove",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 110,
+					"done": 6,
+					"state": "PLAYING",
+					"quest": "vermin",
+					"room": {
+						"title": "The Alcove",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd ..",
+					"prompt": "hero@keep:/keep/cellar/.alcove$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 110,
+					"done": 6,
+					"state": "PLAYING",
+					"quest": "vermin",
+					"room": {
+						"title": "The Cellar",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": ".alcove",
+								"state": "open",
+								"named": true,
+								"text": ".alcove/: a directory you have entered. Walk through, or cd .alcove"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "barrel",
+								"kind": "barrel",
+								"text": "barrel: a text file. cat reads a file."
+							}
+						],
+						"monsters": [
+							{
+								"name": "rat",
+								"label": "",
+								"text": "rat: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "ps",
+					"prompt": "hero@keep:/keep/cellar$ ",
+					"out": "    PID USER     CMD\n   1000 hero     bash\n   1207 hero     rat",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 110,
+					"done": 6,
+					"state": "PLAYING",
+					"quest": "vermin",
+					"room": {
+						"title": "The Cellar",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": ".alcove",
+								"state": "open",
+								"named": true,
+								"text": ".alcove/: a directory you have entered. Walk through, or cd .alcove"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "barrel",
+								"kind": "barrel",
+								"text": "barrel: a text file. cat reads a file."
+							}
+						],
+						"monsters": [
+							{
+								"name": "rat",
+								"label": "rat [1207]",
+								"text": "rat [1207]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "kill 1207",
+					"prompt": "hero@keep:/keep/cellar$ ",
+					"out": "",
+					"err": "",
+					"notes": "The rat stops mid-scurry and comes apart like smoke.\nYou find 10 gold where the rat was.\nQuest complete: Vermin (+10 gold)\nNext: In the armoury, make the potion runnable and drink it.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/cellar",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 130,
+					"done": 7,
+					"state": "PLAYING",
+					"quest": "brew",
+					"room": {
+						"title": "The Cellar",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": ".alcove",
+								"state": "open",
+								"named": true,
+								"text": ".alcove/: a directory you have entered. Walk through, or cd .alcove"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "barrel",
+								"kind": "barrel",
+								"text": "barrel: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd /keep/armoury",
+					"prompt": "hero@keep:/keep/cellar$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 130,
+					"done": 7,
+					"state": "PLAYING",
+					"quest": "brew",
+					"room": {
+						"title": "The Armoury",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "ls -l",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "total 4\n-rw-r--r-- 1 hero  hero    112 potion\n-rw-r--r-- 1 root  root     89 rack\n-rw-r--r-- 1 root  root    458 scroll\n-rw-r--r-- 1 root  root     85 shield",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 130,
+					"done": 7,
+					"state": "PLAYING",
+					"quest": "brew",
+					"room": {
+						"title": "The Armoury",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "potion",
+								"kind": "potion",
+								"text": "potion: a program with no x permission. ls -l shows modes; chmod changes them."
+							},
+							{
+								"label": "shield",
+								"kind": "shield",
+								"text": "shield: a text file. cat reads a file."
+							},
+							{
+								"label": "rack",
+								"kind": "text",
+								"text": "rack: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "chmod +x potion",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 130,
+					"done": 7,
+					"state": "PLAYING",
+					"quest": "brew",
+					"room": {
+						"title": "The Armoury",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "potion*",
+								"kind": "potion",
+								"text": "potion*: a program. Run what is in this room as ./potion"
+							},
+							{
+								"label": "shield",
+								"kind": "shield",
+								"text": "shield: a text file. cat reads a file."
+							},
+							{
+								"label": "rack",
+								"kind": "text",
+								"text": "rack: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./potion",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "You drink it in one go. It tastes of iron and thunder.\nYour wounds close, and where you could take 5 blows you can now take 7.",
+					"err": "",
+					"notes": "Quest complete: The armourer's draught (+10 gold)\nNext: In the library, search the tome for the Warden's word.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 140,
+					"done": 8,
+					"state": "PLAYING",
+					"quest": "word",
+					"room": {
+						"title": "The Armoury",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "potion*",
+								"kind": "potion",
+								"text": "potion*: a program. Run what is in this room as ./potion"
+							},
+							{
+								"label": "shield",
+								"kind": "shield",
+								"text": "shield: a text file. cat reads a file."
+							},
+							{
+								"label": "rack",
+								"kind": "text",
+								"text": "rack: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd ../library",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 140,
+					"done": 8,
+					"state": "PLAYING",
+					"quest": "word",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "",
+								"text": "moth: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "grep Warden tome",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "Of the Warden's word let this alone be written: it is emberglass.\nWhoever holds the Warden's word may say sudo before a command and be obeyed as root: sudo chmod 755 crypt",
+					"err": "",
+					"notes": "Quest complete: The Warden's word (+10 gold)\nNext: Answer the lectern to open the stacks.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 150,
+					"done": 9,
+					"state": "PLAYING",
+					"quest": "count",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "",
+								"text": "moth: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "./lectern",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "The lectern speaks: \"How many different wardens have held this keep?\nThe roster names them, though it repeats itself. Tell me the number.\"\n\n  ./lectern NUMBER\n\nSorting brings equal lines together, uniq keeps one of each, and\nwc -l counts lines. A pipe | joins them:\n\n  sort roster | uniq | wc -l",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 150,
+					"done": 9,
+					"state": "PLAYING",
+					"quest": "count",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "",
+								"text": "moth: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "sort roster | uniq | wc -l",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "9",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 150,
+					"done": 9,
+					"state": "PLAYING",
+					"quest": "count",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "",
+								"text": "moth: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "./lectern 9",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "\"9.\" The lectern warms under your hand, and the bars across the\nstacks slide back. A drawer springs open: 30 gold.\n\n  cd stacks",
+					"err": "",
+					"notes": "Quest complete: The lectern's question (+10 gold)\nNext: Find the Warden's sigil somewhere in the stacks.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 190,
+					"done": 10,
+					"state": "PLAYING",
+					"quest": "seek",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "",
+								"text": "moth: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "cd stacks",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library/stacks",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 190,
+					"done": 10,
+					"state": "PLAYING",
+					"quest": "seek",
+					"room": {
+						"title": "The Stacks",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "east",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "north",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "west",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "find . -name sigil",
+					"prompt": "hero@keep:/keep/library/stacks$ ",
+					"out": "./north/lower/.gap/sigil",
+					"err": "",
+					"notes": "Quest complete: The sigil (+10 gold)\nNext: Bring the sigil to your home directory, ~",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library/stacks",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 200,
+					"done": 11,
+					"state": "PLAYING",
+					"quest": "carry",
+					"room": {
+						"title": "The Stacks",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "east",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "north",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "west",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "mv ./north/lower/.gap/sigil ~",
+					"prompt": "hero@keep:/keep/library/stacks$ ",
+					"out": "",
+					"err": "",
+					"notes": "Quest complete: Carry it home (+10 gold)\nNext: The crypt door has no permissions at all. Open it as root, then enter.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library/stacks",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 210,
+					"done": 12,
+					"state": "PLAYING",
+					"quest": "unseal",
+					"room": {
+						"title": "The Stacks",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "east",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "north",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "west",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd /keep",
+					"prompt": "hero@keep:/keep/library/stacks$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 210,
+					"done": 12,
+					"state": "PLAYING",
+					"quest": "unseal",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": true,
+								"text": "armoury/: a directory you have entered. Walk through, or cd armoury"
+							},
+							{
+								"name": "cellar",
+								"state": "open",
+								"named": true,
+								"text": "cellar/: a directory you have entered. Walk through, or cd cellar"
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": true,
+								"text": "crypt/: barred. You lack permission to enter; ls -l shows its mode."
+							},
+							{
+								"name": "library",
+								"state": "open",
+								"named": true,
+								"text": "library/: a directory you have entered. Walk through, or cd library"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "sudo chmod 755 crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "[sudo] password for hero: ",
+					"cwd": "/keep",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 210,
+					"done": 12,
+					"state": "PLAYING",
+					"quest": "unseal",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": true,
+								"text": "armoury/: a directory you have entered. Walk through, or cd armoury"
+							},
+							{
+								"name": "cellar",
+								"state": "open",
+								"named": true,
+								"text": "cellar/: a directory you have entered. Walk through, or cd cellar"
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": true,
+								"text": "crypt/: barred. You lack permission to enter; ls -l shows its mode."
+							},
+							{
+								"name": "library",
+								"state": "open",
+								"named": true,
+								"text": "library/: a directory you have entered. Walk through, or cd library"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "emberglass",
+					"prompt": "[sudo] password for hero: ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 210,
+					"done": 12,
+					"state": "PLAYING",
+					"quest": "unseal",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": true,
+								"text": "armoury/: a directory you have entered. Walk through, or cd armoury"
+							},
+							{
+								"name": "cellar",
+								"state": "open",
+								"named": true,
+								"text": "cellar/: a directory you have entered. Walk through, or cd cellar"
+							},
+							{
+								"name": "crypt",
+								"state": "sealed",
+								"named": true,
+								"text": "crypt/: a directory, still sealed. cd opens a door the first time."
+							},
+							{
+								"name": "library",
+								"state": "open",
+								"named": true,
+								"text": "library/: a directory you have entered. Walk through, or cd library"
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "Quest complete: Unseal the crypt (+10 gold)\nNext: End the lich. It is root's process, and it will not go politely.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/crypt",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 220,
+					"done": 13,
+					"state": "PLAYING",
+					"quest": "unmake",
+					"room": {
+						"title": "The Crypt",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "lich",
+								"label": "",
+								"text": "lich: a process. ps shows the PID of what stalks this room."
+							}
+						]
+					}
+				},
+				{
+					"line": "ps",
+					"prompt": "hero@keep:/keep/crypt$ ",
+					"out": "    PID USER     CMD\n   1000 hero     bash\n    666 root     lich",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/crypt",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 220,
+					"done": 13,
+					"state": "PLAYING",
+					"quest": "unmake",
+					"room": {
+						"title": "The Crypt",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "lich",
+								"label": "lich [666]",
+								"text": "lich [666]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "sudo kill -9 666",
+					"prompt": "hero@keep:/keep/crypt$ ",
+					"out": "",
+					"err": "",
+					"notes": "The Warden's last process ends. The crypt is very quiet.\nYou find 100 gold where the lich was.\nQuest complete: The last Warden (+10 gold)\nNext: Lift the crown.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/crypt",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 330,
+					"done": 14,
+					"state": "PLAYING",
+					"quest": "crown",
+					"room": {
+						"title": "The Crypt",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./crown",
+					"prompt": "hero@keep:/keep/crypt$ ",
+					"out": "You lift the crown. It is lighter than it looks, and the keep, room by\nroom, goes quiet around you. Every door here opens to you now.\n\nYou came in knowing nothing and you leave knowing the shell.",
+					"err": "",
+					"notes": "Quest complete: The crown (+10 gold)",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/crypt",
+					"hp": 7,
+					"max_hp": 7,
+					"gold": 590,
+					"done": 15,
+					"state": "WON",
+					"quest": "",
+					"room": {
+						"title": "The Crypt",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				}
+			]
+		},
+		{
+			"name": "mistakes",
+			"steps": [
+				{
+					"line": "cat nothing",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "cat: nothing: No such file or directory",
+					"notes": "",
+					"code": 2,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: cd: crypt: Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "ls crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "ls: cannot open directory 'crypt': Permission denied",
+					"notes": "",
+					"code": 2,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "scroll",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: scroll: command not found",
+					"notes": "There is a file called scroll here. To run a program in the room you stand in, give its path: ./scroll",
+					"code": 127,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./scroll",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: ./scroll: Permission denied",
+					"notes": "It is not marked as something you may run. chmod +x would change that.",
+					"code": 126,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "frobnicate",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: frobnicate: command not found",
+					"notes": "",
+					"code": 127,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "hint",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "Find your bearings. Type pwd and press Enter. It prints your working directory: the room you are in.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd armoury",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Armoury",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./potion",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "",
+					"err": "bash: ./potion: Permission denied",
+					"notes": "It is not marked as something you may run. chmod +x would change that.",
+					"code": 126,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Armoury",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "chmod +x shield",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "",
+					"err": "chmod: changing permissions of 'shield': Operation not permitted",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 0,
+					"done": 0,
+					"state": "PLAYING",
+					"quest": "whereami",
+					"room": {
+						"title": "The Armoury",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "ls -l",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "total 4\n-rw-r--r-- 1 hero  hero    112 potion\n-rw-r--r-- 1 root  root     89 rack\n-rw-r--r-- 1 root  root    458 scroll\n-rw-r--r-- 1 root  root     85 shield",
+					"err": "",
+					"notes": "Quest complete: Light the hall (+10 gold)\nNext: There is a scroll here. Read it.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/armoury",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Armoury",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "scroll",
+								"kind": "scroll",
+								"text": "scroll: a text file. cat reads a file."
+							},
+							{
+								"label": "potion",
+								"kind": "potion",
+								"text": "potion: a program with no x permission. ls -l shows modes; chmod changes them."
+							},
+							{
+								"label": "shield",
+								"kind": "shield",
+								"text": "shield: a text file. cat reads a file."
+							},
+							{
+								"label": "rack",
+								"kind": "text",
+								"text": "rack: a text file. cat reads a file."
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd /keep",
+					"prompt": "hero@keep:/keep/armoury$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "echo graffiti > scroll",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: scroll: Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "rm scroll",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "rm: cannot remove 'scroll': Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "rm -rf /",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "rm: it is dangerous to operate recursively on '/'\nrm: use --no-preserve-root to override this failsafe",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "mkdir shed",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "mkdir: cannot create directory 'shed': Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "ps -e",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "    PID USER     CMD          CWD\n   1000 hero     bash         /keep\n    666 root     lich         /keep/crypt\n   1207 hero     rat          /keep/cellar\n   2311 hero     moth         /keep/library",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "kill 666",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: kill: (666) - Operation not permitted",
+					"notes": "The lich belongs to root. Only its owner, or root, may signal it.",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "kill 1000",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "bash: kill: (1000) - Operation not permitted",
+					"notes": "That is your own shell. End it and the dungeon ends with you.",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "sudo chmod 755 crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "[sudo] password for hero: ",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "swordfish",
+					"prompt": "[sudo] password for hero: ",
+					"out": "",
+					"err": "Sorry, try again.\nsudo: 1 incorrect password attempt",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "open",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd library",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "./lectern",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "The lectern speaks: \"How many different wardens have held this keep?\nThe roster names them, though it repeats itself. Tell me the number.\"\n\n  ./lectern NUMBER\n\nSorting brings equal lines together, uniq keeps one of each, and\nwc -l counts lines. A pipe | joins them:\n\n  sort roster | uniq | wc -l",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "./lectern 36",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "",
+					"err": "\"36?\" The lectern stays cold.",
+					"notes": "Count each name once: sort roster | uniq | wc -l",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "grep -c barley tome",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "67",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "head -n 3 tome",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "Entry 1. Three brothers from Harrow inspected forty tallow candles by order of the chamberlain.\nEntry 2. A shepherd from the high pasture mislaid the east well's rope before the first frost.\nEntry 3. The night watch counted a measure of seed barley before the first frost.",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "sort roster | uniq -c | sort -rn | head -n 3",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "      7 Halvard\n      6 Cerys\n      5 Aldith",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "cd stacks",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "",
+					"err": "bash: cd: stacks: Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "find /keep -name 's*' -type f",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "/keep/armoury/scroll\n/keep/armoury/shield\n/keep/cellar/.alcove/scroll\n/keep/cellar/scroll\n/keep/library/scroll\n/keep/scroll",
+					"err": "find: '/keep/crypt': Permission denied\nfind: '/keep/library/stacks': Permission denied",
+					"notes": "",
+					"code": 1,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "cd ~",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cat journal",
+					"prompt": "hero@keep:~$ ",
+					"out": "This is your home directory. The shell calls it ~ and it is the one\nplace in the keep that is wholly yours: here you may make, change and\ndestroy whatever you please.\n\n  cd                    comes here from anywhere\n  mkdir pack            builds a room\n  touch note            makes an empty file\n  echo \"words\" > note   writes into it (>> adds a line instead)\n  rm note               unmakes it. There is no undo.\n\nA file full of commands is a script. Give it an x and it runs:\n\n  echo \"ls -a\" > look\n  chmod +x look\n  ./look",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "echo \"ls -a\" > look",
+					"prompt": "hero@keep:~$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "chmod +x look",
+					"prompt": "hero@keep:~$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "./look",
+					"prompt": "hero@keep:~$ ",
+					"out": "./  ../  journal  look*",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "journal",
+								"kind": "text",
+								"text": "journal: a text file. cat reads a file."
+							},
+							{
+								"label": "look*",
+								"kind": "file",
+								"text": "look*: a script. Run it as ./look"
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "tree -a /keep/cellar",
+					"prompt": "hero@keep:~$ ",
+					"out": "/keep/cellar\n|-- .alcove\n|   |-- coins\n|   `-- scroll\n|-- barrel\n`-- scroll\n\n1 directories, 4 files",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "journal",
+								"kind": "text",
+								"text": "journal: a text file. cat reads a file."
+							},
+							{
+								"label": "look*",
+								"kind": "file",
+								"text": "look*: a script. Run it as ./look"
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "echo $HOME $USER $?",
+					"prompt": "hero@keep:~$ ",
+					"out": "/home/hero hero 0",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/home/hero",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "Your Camp",
+						"lit": true,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							}
+						],
+						"items": [
+							{
+								"label": "journal",
+								"kind": "text",
+								"text": "journal: a text file. cat reads a file."
+							},
+							{
+								"label": "look*",
+								"kind": "file",
+								"text": "look*: a script. Run it as ./look"
+							}
+						],
+						"monsters": []
+					}
+				},
+				{
+					"line": "cd -",
+					"prompt": "hero@keep:~$ ",
+					"out": "/keep/library",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "man chmod",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "CHMOD - change who may read, write or run something\n\n  chmod MODE FILE...\n\nls -l shows nine letters: rwx for the owner, the group, everyone else.\n  r read    w write    x run a file, or enter a directory\n  chmod +x potion    let it be run\n  chmod -w note      forbid changes\n  chmod u+x,o-r f    owner may run, others may not read\n  chmod 755 gate     the same idea as three digits (4=r 2=w 1=x)\nOnly the owner of a thing, or root, may change its mode.",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				},
+				{
+					"line": "help",
+					"prompt": "hero@keep:/keep/library$ ",
+					"out": "Words of power the keep understands (man WORD explains one):\n\n  Look    pwd  ls  cat  head  tail  file  tree\n  Move    cd\n  Search  grep  find  wc  sort  uniq\n  Change  echo  touch  mkdir  cp  mv  rm  rmdir  chmod\n  Fight   ps  kill  sudo\n  Self    whoami  env  export  history  clear  hint  man  help\n\nJoin commands with a pipe:      sort roster | uniq | wc -l\nRun a program in this room:     ./name\nTab completes a name. Up and Down recall what you typed.",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep/library",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "read",
+					"room": {
+						"title": "The Library",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "stacks",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": [
+							{
+								"name": "moth",
+								"label": "moth [2311]",
+								"text": "moth [2311]: a process. kill ends a process by its PID."
+							}
+						]
+					}
+				}
+			]
+		},
+		{
+			"name": "unmaking",
+			"steps": [
+				{
+					"line": "grep -i warden library/tome",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "Of the Warden's word let this alone be written: it is emberglass.\nWhoever holds the Warden's word may say sudo before a command and be obeyed as root: sudo chmod 755 crypt",
+					"err": "",
+					"notes": "Quest complete: The Warden's word (+10 gold)\nNext: Answer the lectern to open the stacks.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "count",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "sudo rm -r crypt",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "[sudo] password for hero: ",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "PLAYING",
+					"quest": "count",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "crypt",
+								"state": "locked",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "emberglass",
+					"prompt": "[sudo] password for hero: ",
+					"out": "",
+					"err": "",
+					"notes": "The crown is gone, and the shell has no undo. Without it the keep cannot be finished.",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "LOST",
+					"quest": "count",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				},
+				{
+					"line": "pwd",
+					"prompt": "hero@keep:/keep$ ",
+					"out": "/keep",
+					"err": "",
+					"notes": "",
+					"code": 0,
+					"ask": "",
+					"cwd": "/keep",
+					"hp": 5,
+					"max_hp": 5,
+					"gold": 10,
+					"done": 1,
+					"state": "LOST",
+					"quest": "count",
+					"room": {
+						"title": "The Gate Hall",
+						"lit": false,
+						"doors": [
+							{
+								"name": "..",
+								"state": "open",
+								"named": true,
+								"text": "..: the directory that holds this one. Walk through, or cd .."
+							},
+							{
+								"name": "armoury",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "cellar",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							},
+							{
+								"name": "library",
+								"state": "sealed",
+								"named": false,
+								"text": "A door. Its name is lost in the dark: ls lists a directory."
+							}
+						],
+						"items": [],
+						"monsters": []
+					}
+				}
+			]
+		}
+	]
+}
