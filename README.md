@@ -13,7 +13,7 @@ The repository root is not a Godot project. Each project is a directory with its
 ## Features
 
 - One shared framework addon (`addons/godotgo`) symlinked into every game
-- Five sample games that exercise it: orb-run, leap, swarm, shift and cascade
+- Six sample games that exercise it: orb-run, leap, swarm, shift, cascade and shellkeep
 - Project-aware tools to verify, test, smoke-run, export and scaffold any game the same way
 - A pinned Godot 4.7.2 shared by the host, the Docker image and CI
 - Generated placeholder sprites, sounds and meshes
@@ -53,6 +53,7 @@ Each one exists to exercise a different part of the framework. [docs/verificatio
 | [swarm](games/swarm/) | 2D arena shooter | Pooled bullets with a hard ceiling, state-machine enemies, waves composed from a seed so a run replays exactly |
 | [shift](games/shift/) | Grid puzzle | A pure-logic core with undo, deadlock detection and no physics node anywhere, plus saved per-level best scores |
 | [cascade](games/cascade/) | Collapse puzzle | Tile sprites from an uncapped pool, a state machine that sequences each pop and locks input while it plays, and levels that are either ASCII or a seed |
+| [shellkeep](games/shellkeep/) | 3D command-line dungeon crawl | A game that is mostly not a scene: a shell, a filesystem and the rules as plain logic the whole game can be played through from a test, a room drawn from data, and an engine-neutral export a port can be checked against |
 
 Every game is the same shape: rules live in a `Session` subclass registered as the autoload `Game`, scenes wire themselves to its signals, and the whole round is testable without a display.
 

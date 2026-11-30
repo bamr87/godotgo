@@ -67,6 +67,7 @@ Optional lint and format: `python3 -m venv .venv && .venv/bin/pip install "gdtoo
 | `games/swarm/` | 2D arena shooter: pooled bullets, state-machine enemies, seeded waves |
 | `games/shift/` | Grid puzzle: pure-logic core, undo, saved progress, no physics |
 | `games/cascade/` | Collapse puzzle: pooled tile views, a board state machine, levels from ASCII or a seed |
+| `games/shellkeep/` | 3D dungeon crawl that teaches the command line: a shell and filesystem as pure logic, rooms drawn from data, a port kit in `port/` |
 | `templates/blank/` | What `tools/new_game.sh` copies to start a new game |
 | `templates/pixel/` | The retro action-RPG template (`--template pixel`): pixel-perfect settings pinned by `test_pixel_contract.gd` |
 | `tools/` | The project-aware scripts above ([tools/README.md](tools/README.md)) |

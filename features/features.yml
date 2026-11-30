@@ -27,8 +27,8 @@ features:
     link: "framework/addons"
     docs: "README.md"
   - id: GODOTGO-002
-    title: "Sample games: orb-run, leap, swarm, shift, cascade"
-    description: "Sample games: orb-run, leap, swarm, shift, cascade"
+    title: "Sample games: orb-run, leap, swarm, shift, cascade, shellkeep"
+    description: "Sample games: orb-run, leap, swarm, shift, cascade, shellkeep"
     implemented: true
     status: shipped
     prd: [TBD]
@@ -88,6 +88,24 @@ features:
     prd: ["§1.1"]
     surface: docs
     docs: "docs/constitution.md"
+  - id: GODOTGO-009
+    title: "Shellkeep: a 3D dungeon crawl that teaches the command line"
+    description: "games/shellkeep: a first-person dungeon whose rooms are directories, objects are files and monsters are processes, played by typing real shell commands (ls, cd, cat, chmod, ps, kill, grep, pipes, find, sudo) into an in-game terminal backed by a virtual filesystem with owners and permissions; fifteen quests from pwd to the crown; an engine-neutral core exported as port/keep.json and port/transcript.json so the game can be ported (Rewind Arcade guide in PORTING.md) and the port checked"
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: ui
+    link: "games/shellkeep"
+    docs: "games/shellkeep/README.md"
+  - id: GODOTGO-010
+    title: "Shellkeep as the engine for command-line dungeons, with a web build"
+    description: "Planned: games/shellkeep plays a dungeon supplied as data (rooms, files, processes, quests and encounters in the shellkeep-dungeon format, with no rule naming a room or a program in code) and exports a static web build of a chosen dungeon (a Web preset, a bundled monospace font, a second key where the browser keeps Esc). GodotGo is the ENGINE in a three-repository alignment: bashcrawl is the source of the dungeon and Rewind Arcade distributes the build. The original keep stays as the built-in dungeon and the test fixture; content from bashcrawl is an input at build time and is never committed here (ADR 0002). Hub roadmap FF-NEW:command-line-dungeon-alignment."
+    implemented: false
+    status: planned
+    prd: [FR5]
+    surface: ui
+    link: "games/shellkeep"
+    docs: "games/shellkeep/README.md"
   - id: GODOTGO-011
     title: "Retro studio toolkit"
     description: "Pinned, checksum-verified pixel editors (Pixelorama, LibreSprite), map editors (LDtk, Tiled), chiptune and sound-effect tools (Furnace, rFXGen), prototyping engines (LÖVE, TIC-80, Pyxel) and Godot map importers (YATI, godot-ldtk-importer), installed into the workspace by tools/install_studio.sh and run with tools/studio.sh"

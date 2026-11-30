@@ -6,7 +6,7 @@ Derived from the README, agent docs, config and code in [`bamr87/godotgo`](https
 
 ## 1. Overview / problem
 
-A Godot 4 game workspace: one reusable framework addon (`addons/godotgo`) symlinked into every game, five sample games that exercise it, project-aware tooling that verifies/tests/runs/exports every game identically, and a Claude Code integration that can build, test and improve them.
+A Godot 4 game workspace: one reusable framework addon (`addons/godotgo`) symlinked into every game, six sample games that exercise it, project-aware tooling that verifies/tests/runs/exports every game identically, and a Claude Code integration that can build, test and improve them.
 
 
 ## 1.1 Missions
@@ -40,7 +40,7 @@ These missions set the course; they do not claim the work is finished. They serv
 ## 4. Core features (current)
 
 - Framework addon with zero-dependency test runner
-- Sample games: orb-run, leap, swarm, shift, cascade
+- Sample games: orb-run, leap, swarm, shift, cascade, shellkeep
 - Tools: install_godot, verify, run, export, new_game
 - Retro studio toolkit and a pixel-art game template ([docs/retro-studio.md](docs/retro-studio.md))
 - Generated placeholder sprites/sounds/meshes (`tools/gen_assets.py`) checked in CI
@@ -55,13 +55,15 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | ID | Feature | Status | Where | Requirements |
 | --- | --- | --- | --- | --- |
 | [GODOTGO-001](features/features.yml) | Framework addon with zero-dependency test runner | shipped | [`framework/addons`](framework/addons) · [`README.md`](README.md) | TBD |
-| [GODOTGO-002](features/features.yml) | Sample games: orb-run, leap, swarm, shift, cascade | shipped | [`games`](games) · [`README.md`](README.md) | TBD |
+| [GODOTGO-002](features/features.yml) | Sample games: orb-run, leap, swarm, shift, cascade, shellkeep | shipped | [`games`](games) · [`README.md`](README.md) | TBD |
 | [GODOTGO-003](features/features.yml) | Tools: install_godot, verify, run, export, new_game | shipped | [`tools`](tools) · [`README.md`](README.md) | FR2, FR1 |
 | [GODOTGO-004](features/features.yml) | Generated placeholder sprites/sounds/meshes | shipped | [`tools/gen_assets.py`](tools/gen_assets.py) · [`README.md`](README.md) | TBD |
 | [GODOTGO-005](features/features.yml) | Docker image and CI verifying every project in parallel | shipped | [`docker/Dockerfile`](docker/Dockerfile) · [`README.md`](README.md) | TBD |
 | [GODOTGO-006](features/features.yml) | Claude Code settings | shipped | [`.claude/settings.json`](.claude/settings.json) · [`README.md`](README.md) | TBD |
 | [GODOTGO-007](features/features.yml) | PerfectPixel Studio sprite-sheet import | planned | [`framework/addons`](framework/addons) · [`PRD.md`](PRD.md) | FR4 |
 | [GODOTGO-008](features/features.yml) | Missions in constitution §1 | planned | [`docs/constitution.md`](docs/constitution.md) | §1.1 |
+| [GODOTGO-009](features/features.yml) | Shellkeep: a 3D dungeon crawl that teaches the command line | shipped | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | TBD |
+| [GODOTGO-010](features/features.yml) | Shellkeep as the engine for command-line dungeons, with a web build | planned | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | FR5 |
 | [GODOTGO-011](features/features.yml) | Retro studio toolkit | shipped | [`tools/studio.sh`](tools/studio.sh) · [`docs/retro-studio.md`](docs/retro-studio.md) | FR6 |
 | [GODOTGO-012](features/features.yml) | Pixel-art game template | shipped | [`templates/pixel`](templates/pixel) · [`docs/retro-studio.md`](docs/retro-studio.md) | FR7 |
 
@@ -69,11 +71,12 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 
 | Requirement | Features |
 | --- | --- |
-| TBD | GODOTGO-001, GODOTGO-002, GODOTGO-004, GODOTGO-005, GODOTGO-006 |
+| TBD | GODOTGO-001, GODOTGO-002, GODOTGO-004, GODOTGO-005, GODOTGO-006, GODOTGO-009 |
 | FR2 | GODOTGO-003 |
 | FR1 | GODOTGO-003 |
 | FR4 | GODOTGO-007 |
 | §1.1 | GODOTGO-008 |
+| FR5 | GODOTGO-010 |
 | FR6 | GODOTGO-011 |
 | FR7 | GODOTGO-012 |
 <!-- features:end -->
@@ -88,6 +91,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 - FR6: `tools/install_studio.sh` installs a retro pixel-art toolkit (pixel, map, music and sound editors, prototyping engines, Godot map importers) from one manifest, refusing any download whose SHA-256 does not match, without writing outside the workspace
 - FR7: `tools/new_game.sh --template pixel` scaffolds a verified game whose pixel-perfect display settings and gamepad bindings are pinned by its own tests
 - FR4 (planned): Games can import AI-generated character sprite sheets (8 directions, multi-state animations) produced by [PerfectPixel Studio](https://github.com/gykim80/perfectpixel-studio) as `SpriteFrames` without hand editing
+- FR5 (planned): `games/shellkeep` is an engine for command-line dungeons: it plays a dungeon supplied as data (rooms, files, processes, quests and encounters) and exports a static web build of it, so a dungeon sourced from bashcrawl can be distributed by Rewind Arcade
 
 **Non-functional**
 
@@ -104,6 +108,7 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 ## 7. Roadmap / open questions
 
 - Export/distribution targets: TBD
+- **Planned — GodotGo as the engine for the command-line dungeon ([GODOTGO-010](features/features.yml), FR5).** Three repositories hold parts of one idea and are to be aligned by role: [bashcrawl](https://github.com/bamr87/bashcrawl) is the **source** (the dungeon and the curriculum), GodotGo is the **engine** (`games/shellkeep` plays it in 3D), and [Rewind Arcade](https://github.com/bamr87/rewind-arcade) is the **distribution** (it hosts the web build, and bashcrawl's site links there). The contract between source and engine is the dungeon format `games/shellkeep/port/keep.json` already uses, which `DungeonLoader.from_data()` already loads. What the engine still needs: quests and encounters as data instead of rules written for one keep, a Web export preset with a bundled monospace font, and a published build. Licence: bashcrawl's content is GPL-3.0-only and this repository is MIT, so a bashcrawl dungeon is an input at build time and the build that bundles it is a GPL-3.0 work published outside this tree, never committed here ([ADR 0002](docs/adr/0002-shellkeep-original-content.md)). The cross-repository item is the hub roadmap `FF-NEW:command-line-dungeon-alignment` in [bamr87/bamr87](https://github.com/bamr87/bamr87/tree/main/_data).
 - **Planned — integrate PerfectPixel Studio ([GODOTGO-007](features/features.yml), FR4).** [gykim80/perfectpixel-studio](https://github.com/gykim80/perfectpixel-studio) (MIT; Wails + Go + React desktop app) generates 8-direction character sprite sheets with 100+ motion presets from a text prompt and exports a sprite sheet, `manifest.json` and Aseprite-compatible JSON. Approach: treat it as an *external, optional asset-pipeline tool*, not a vendored dependency — add a framework-side importer (`EditorImportPlugin` or a `tools/` script) that turns its `manifest.json`/Aseprite JSON into `SpriteFrames` resources, with unit tests on a small checked-in fixture. License: MIT is compatible with this repo's license; keep its copyright notice if any code is copied. Open questions: generated art needs paid AI provider keys (Gemini/OpenRouter/fal.ai/BytePlus) and is non-deterministic, so it must stay outside `tools/gen_assets.py` and its byte-identical CI check (FR3); provider terms for generated images need review before shipping such art in a game.
 
 ## 8. Links

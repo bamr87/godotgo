@@ -1,0 +1,985 @@
+{
+	"format": "shellkeep-dungeon/1",
+	"meta": {
+		"start": "/keep",
+		"home": "/home/hero",
+		"user": "hero",
+		"sudo": "emberglass"
+	},
+	"rules": {
+		"start_hp": 5,
+		"potion_bonus": 2,
+		"quest_gold": 10,
+		"fall_penalty": 20,
+		"monster_reach": 1.0,
+		"monster_wake_time": 1.4,
+		"monster_recoil_time": 1.2
+	},
+	"layout": {
+		"width": 13.0,
+		"depth": 13.0,
+		"height": 4.6,
+		"max_doors": 9,
+		"item_slots": 15,
+		"door_width": 2.2,
+		"door_height": 3.2,
+		"arrival_distance": 2.2
+	},
+	"themes": {
+		"hall": {
+			"wall": "#a89e8f",
+			"floor": "#8c857a",
+			"torch": "#ffb861"
+		},
+		"cellar": {
+			"wall": "#706b61",
+			"floor": "#574f47",
+			"torch": "#ff9e4d"
+		},
+		"armoury": {
+			"wall": "#8f858a",
+			"floor": "#6b666e",
+			"torch": "#ffb36b"
+		},
+		"library": {
+			"wall": "#99734f",
+			"floor": "#73523b",
+			"torch": "#ffd68f"
+		},
+		"crypt": {
+			"wall": "#5e707d",
+			"floor": "#424f5c",
+			"torch": "#73d9ff"
+		},
+		"camp": {
+			"wall": "#788563",
+			"floor": "#615940",
+			"torch": "#ffcc7a"
+		},
+		"void": {
+			"wall": "#423b61",
+			"floor": "#2b2942",
+			"torch": "#b89eff"
+		}
+	},
+	"root": {
+		"name": "",
+		"dir": true,
+		"mode": 493,
+		"owner": "root",
+		"meta": {
+			"title": "The Root",
+			"theme": "void"
+		},
+		"children": [
+			{
+				"name": "home",
+				"dir": true,
+				"mode": 493,
+				"owner": "root",
+				"meta": {
+					"title": "The Commons",
+					"theme": "void"
+				},
+				"children": [
+					{
+						"name": "hero",
+						"dir": true,
+						"mode": 493,
+						"owner": "hero",
+						"meta": {
+							"title": "Your Camp",
+							"theme": "camp"
+						},
+						"children": [
+							{
+								"name": "journal",
+								"dir": false,
+								"mode": 420,
+								"owner": "hero",
+								"meta": {
+									"kind": "text"
+								},
+								"content": "This is your home directory. The shell calls it ~ and it is the one\nplace in the keep that is wholly yours: here you may make, change and\ndestroy whatever you please.\n\n  cd                    comes here from anywhere\n  mkdir pack            builds a room\n  touch note            makes an empty file\n  echo \"words\" > note   writes into it (>> adds a line instead)\n  rm note               unmakes it. There is no undo.\n\nA file full of commands is a script. Give it an x and it runs:\n\n  echo \"ls -a\" > look\n  chmod +x look\n  ./look"
+							}
+						]
+					}
+				]
+			},
+			{
+				"name": "keep",
+				"dir": true,
+				"mode": 493,
+				"owner": "root",
+				"meta": {
+					"title": "The Gate Hall",
+					"theme": "hall"
+				},
+				"children": [
+					{
+						"name": "scroll",
+						"dir": false,
+						"mode": 420,
+						"owner": "root",
+						"meta": {
+							"kind": "scroll"
+						},
+						"content": "Welcome to the Shellkeep, traveller.\n\nThis keep is a filesystem. Every room is a directory, every thing in a\nroom is a file, and the only magic that works here is the command line.\n\n  ls           lights a room and shows what it holds\n  cat NAME     reads a file aloud, as you just did\n  cd NAME      walks through the door called NAME\n  cd ..        walks back the way you came\n\nFour doors lead from this hall. Begin with the cellar:  cd cellar\n\nLost? Type hint. Curious? Type help, or man and a command's name."
+					},
+					{
+						"name": "cellar",
+						"dir": true,
+						"mode": 493,
+						"owner": "root",
+						"meta": {
+							"title": "The Cellar",
+							"theme": "cellar"
+						},
+						"children": [
+							{
+								"name": "scroll",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "scroll"
+								},
+								"content": "The cellar is not as empty as it looks.\n\nNames that begin with a dot are hidden: plain ls passes over them.\n\n  ls -a        shows everything, the hidden things too\n\nAnd you are not alone down here. Every creature in the keep is a\nrunning process, and every process has a number: its PID.\n\n  ps           lists what stalks this room, with its PID\n  kill PID     ends it\n\nUntil you do, mind your ankles."
+							},
+							{
+								"name": "barrel",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "barrel"
+								},
+								"content": "A barrel of something that used to be wine. Now it is mostly a smell."
+							},
+							{
+								"name": ".alcove",
+								"dir": true,
+								"mode": 493,
+								"owner": "root",
+								"meta": {
+									"title": "The Alcove",
+									"theme": "cellar"
+								},
+								"children": [
+									{
+										"name": "scroll",
+										"dir": false,
+										"mode": 420,
+										"owner": "root",
+										"meta": {
+											"kind": "scroll"
+										},
+										"content": "Well found. A dot at the front of its name was all that hid this room.\n\nThe chest here is a program, and ls marks a program with a star. To\nrun one you must say where it is, and . means \"right here\":\n\n  ./coins"
+									},
+									{
+										"name": "coins",
+										"dir": false,
+										"mode": 493,
+										"owner": "root",
+										"meta": {
+											"kind": "treasure",
+											"program": "coins",
+											"gold": "50"
+										},
+										"content": "A small iron-bound chest. Something inside it clinks.\nIt is a program: it wants to be run, not read."
+									}
+								]
+							}
+						]
+					},
+					{
+						"name": "armoury",
+						"dir": true,
+						"mode": 493,
+						"owner": "root",
+						"meta": {
+							"title": "The Armoury",
+							"theme": "armoury"
+						},
+						"children": [
+							{
+								"name": "scroll",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "scroll"
+								},
+								"content": "The armourer left a draught for whoever came next. It will not open.\n\n  ls -l        shows who may do what with each thing here\n\nThe first column is the mode: r to read, w to write, x to execute,\nwritten three times over - for the owner, the group, everyone else.\nA file with no x cannot be run, whatever is inside it.\n\n  chmod +x potion     grants the x\n  ./potion            drinks it\n\nYou may change the mode only of what you own. Try the shield and see."
+							},
+							{
+								"name": "potion",
+								"dir": false,
+								"mode": 420,
+								"owner": "hero",
+								"meta": {
+									"kind": "potion",
+									"program": "potion"
+								},
+								"content": "A stoppered flask of something red, with your name on the label.\nIt is a program: it wants to be run, not read."
+							},
+							{
+								"name": "shield",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "shield"
+								},
+								"content": "A round oak shield, split along the grain. It belongs to root, and root\nis not here."
+							},
+							{
+								"name": "rack",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "text"
+								},
+								"content": "Hooks for a dozen blades, every one of them empty. Whoever came before\nyou took the lot."
+							}
+						]
+					},
+					{
+						"name": "library",
+						"dir": true,
+						"mode": 493,
+						"owner": "root",
+						"meta": {
+							"title": "The Library",
+							"theme": "library"
+						},
+						"children": [
+							{
+								"name": "scroll",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "scroll"
+								},
+								"content": "Somewhere in the tome on this table is the Warden's word: the password\nthat lends you root's power. The tome runs to hundreds of lines, and\nmost of them concern barley.\n\nDo not read it. Search it:\n\n  grep Warden tome       prints only the lines that contain \"Warden\"\n  grep -i warden tome    the same, whatever the capitals\n  grep -c barley tome    counts the matching lines instead\n\nThe stacks beyond are barred. The lectern guards them: run it and it\nwill tell you what it wants.\n\n  ./lectern"
+							},
+							{
+								"name": "tome",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "tome"
+								},
+								"content": "Entry 1. Three brothers from Harrow inspected forty tallow candles by order of the chamberlain.\nEntry 2. A shepherd from the high pasture mislaid the east well's rope before the first frost.\nEntry 3. The night watch counted a measure of seed barley before the first frost.\nEntry 4. A troupe of players delivered the bell without its clapper and was paid in copper.\nEntry 5. A troupe of players inspected a cart of roof slates before the first frost.\nEntry 6. The abbot's cook weighed the bell without its clapper by order of the chamberlain.\nEntry 7. The night watch delivered a cart of roof slates and the matter was closed.\nEntry 8. A company of tinkers mislaid forty tallow candles by order of the chamberlain.\nEntry 9. A company of tinkers mended the bell without its clapper and nothing more was said of it.\nEntry 10. The miller of Low Fen carried up nine sacks of barley and the barley was none the worse.\nEntry 11. The miller of Low Fen set aside forty tallow candles and was paid in copper.\nEntry 12. A pedlar of salt mended six bolts of grey wool before the first frost.\nEntry 13. A pedlar of salt sent back the lesser gate's hinge by order of the chamberlain.\nEntry 14. A pedlar of salt bartered away the bell without its clapper to the steward's displeasure.\nEntry 15. A pedlar of salt mislaid a cart of roof slates before the first frost.\nEntry 16. A troupe of players delivered a brace of geese to the steward's displeasure.\nEntry 17. A shepherd from the high pasture delivered six bolts of grey wool which surprised everyone.\nEntry 18. A troupe of players delivered a barrel of salted eels and the matter was closed.\nEntry 19. The night watch inspected a measure of seed barley to the steward's displeasure.\nEntry 20. A troupe of players weighed the lesser gate's hinge and nothing more was said of it.\nEntry 21. A pedlar of salt weighed the lesser gate's hinge as custom required.\nEntry 22. The ferryman mislaid nine sacks of barley which surprised everyone.\nEntry 23. The ferryman carried up a barrel of salted eels and was paid in copper.\nEntry 24. The abbot's cook delivered eleven loaves, one of them stale and the barley was none the worse.\nEntry 25. The miller of Low Fen weighed eleven loaves, one of them stale and was paid in copper.\nEntry 26. The cooper and his apprentice delivered a cart of roof slates and the barley was none the worse.\nEntry 27. The abbot's cook mislaid eleven loaves, one of them stale to the steward's displeasure.\nEntry 28. The abbot's cook inspected a brace of geese and the matter was closed.\nEntry 29. The ferryman mislaid forty tallow candles and the barley was none the worse.\nEntry 30. A company of tinkers carried up a brace of geese and was paid in copper.\nEntry 31. The miller of Low Fen carried up nine sacks of barley which surprised everyone.\nEntry 32. The ferryman carried up nine sacks of barley as custom required.\nEntry 33. A company of tinkers carried up a measure of seed barley though the roads were poor.\nEntry 34. A troupe of players set aside a measure of seed barley and nothing more was said of it.\nEntry 35. The reeve set aside a brace of geese as custom required.\nEntry 36. A shepherd from the high pasture bartered away nine sacks of barley and nothing more was said of it.\nEntry 37. The reeve bartered away the east well's rope and the barley was none the worse.\nEntry 38. The abbot's cook counted a barrel of salted eels though the roads were poor.\nEntry 39. The night watch set aside forty tallow candles before the first frost.\nEntry 40. A troupe of players counted nine sacks of barley and the barley was none the worse.\nEntry 41. The cooper and his apprentice mislaid the bell without its clapper as custom required.\nEntry 42. The reeve mended forty tallow candles to the steward's displeasure.\nEntry 43. The chandler's widow bartered away the bell without its clapper before the first frost.\nEntry 44. The chandler's widow mended a brace of geese as custom required.\nEntry 45. A troupe of players mislaid six bolts of grey wool though the roads were poor.\nEntry 46. The abbot's cook counted a brace of geese though the roads were poor.\nEntry 47. The reeve counted a brace of geese though the roads were poor.\nEntry 48. The ferryman carried up the bell without its clapper to the steward's displeasure.\nEntry 49. Three brothers from Harrow set aside a barrel of salted eels and nothing more was said of it.\nEntry 50. Three brothers from Harrow counted a cart of roof slates and nothing more was said of it.\nEntry 51. The ferryman bartered away nine sacks of barley and nothing more was said of it.\nEntry 52. A company of tinkers counted the lesser gate's hinge and was paid in copper.\nEntry 53. A pedlar of salt set aside the east well's rope and was paid in copper.\nEntry 54. A pedlar of salt inspected eleven loaves, one of them stale and was paid in copper.\nEntry 55. The reeve inspected a measure of seed barley and nothing more was said of it.\nEntry 56. Three brothers from Harrow inspected forty tallow candles and the barley was none the worse.\nEntry 57. A troupe of players inspected a brace of geese before the first frost.\nEntry 58. A company of tinkers delivered the east well's rope as custom required.\nEntry 59. The ferryman bartered away a brace of geese though the roads were poor.\nEntry 60. Three brothers from Harrow sent back the bell without its clapper before the first frost.\nEntry 61. A troupe of players set aside nine sacks of barley and was paid in copper.\nEntry 62. The reeve carried up a brace of geese which surprised everyone.\nEntry 63. The abbot's cook counted nine sacks of barley and the matter was closed.\nEntry 64. The reeve mislaid a cart of roof slates and nothing more was said of it.\nEntry 65. The chandler's widow inspected six bolts of grey wool and the barley was none the worse.\nEntry 66. The cooper and his apprentice inspected a measure of seed barley and the barley was none the worse.\nEntry 67. A troupe of players counted a barrel of salted eels which surprised everyone.\nEntry 68. A pedlar of salt weighed a barrel of salted eels and the barley was none the worse.\nEntry 69. The miller of Low Fen mended the east well's rope and was paid in copper.\nEntry 70. A company of tinkers inspected the bell without its clapper and nothing more was said of it.\nEntry 71. A troupe of players inspected eleven loaves, one of them stale to the steward's displeasure.\nEntry 72. The night watch set aside the lesser gate's hinge and the matter was closed.\nEntry 73. The ferryman bartered away the bell without its clapper as custom required.\nEntry 74. A shepherd from the high pasture inspected six bolts of grey wool and nothing more was said of it.\nEntry 75. The ferryman sent back the lesser gate's hinge and the barley was none the worse.\nEntry 76. The cooper and his apprentice mislaid the east well's rope and the matter was closed.\nEntry 77. A troupe of players sent back eleven loaves, one of them stale as custom required.\nEntry 78. The ferryman weighed a measure of seed barley and the barley was none the worse.\nEntry 79. A company of tinkers delivered a cart of roof slates and the matter was closed.\nEntry 80. The ferryman counted eleven loaves, one of them stale and the matter was closed.\nEntry 81. A pedlar of salt carried up a barrel of salted eels and was paid in copper.\nEntry 82. A troupe of players mislaid six bolts of grey wool before the first frost.\nEntry 83. The miller of Low Fen inspected the bell without its clapper and was paid in copper.\nEntry 84. The miller of Low Fen mislaid two casks of lamp oil and was paid in copper.\nEntry 85. The ferryman inspected the east well's rope though the roads were poor.\nEntry 86. The chandler's widow weighed nine sacks of barley which surprised everyone.\nEntry 87. The abbot's cook weighed the lesser gate's hinge and was paid in copper.\nEntry 88. The night watch mislaid forty tallow candles and the barley was none the worse.\nEntry 89. A shepherd from the high pasture mended a cart of roof slates and nothing more was said of it.\nEntry 90. The chandler's widow carried up eleven loaves, one of them stale as custom required.\nEntry 91. A pedlar of salt weighed a brace of geese though the roads were poor.\nEntry 92. The chandler's widow inspected forty tallow candles and the matter was closed.\nEntry 93. The abbot's cook carried up forty tallow candles to the steward's displeasure.\nEntry 94. A shepherd from the high pasture carried up a barrel of salted eels before the first frost.\nEntry 95. The reeve carried up the bell without its clapper by order of the chamberlain.\nEntry 96. The reeve mislaid forty tallow candles and was paid in copper.\nEntry 97. A company of tinkers sent back six bolts of grey wool to the steward's displeasure.\nEntry 98. A pedlar of salt weighed a brace of geese by order of the chamberlain.\nEntry 99. Three brothers from Harrow set aside a cart of roof slates before the first frost.\nEntry 100. A company of tinkers mended forty tallow candles by order of the chamberlain.\nEntry 101. The night watch sent back a measure of seed barley which surprised everyone.\nEntry 102. The miller of Low Fen weighed a measure of seed barley to the steward's displeasure.\nEntry 103. The abbot's cook mended eleven loaves, one of them stale as custom required.\nEntry 104. A pedlar of salt delivered two casks of lamp oil and was paid in copper.\nOf the Warden's word let this alone be written: it is emberglass.\nEntry 105. The cooper and his apprentice carried up a barrel of salted eels before the first frost.\nEntry 106. A shepherd from the high pasture sent back a measure of seed barley to the steward's displeasure.\nEntry 107. The miller of Low Fen weighed two casks of lamp oil and nothing more was said of it.\nEntry 108. The cooper and his apprentice mended two casks of lamp oil which surprised everyone.\nEntry 109. Three brothers from Harrow weighed forty tallow candles and nothing more was said of it.\nEntry 110. A pedlar of salt inspected the lesser gate's hinge and the matter was closed.\nEntry 111. The abbot's cook bartered away six bolts of grey wool to the steward's displeasure.\nEntry 112. The night watch weighed eleven loaves, one of them stale and the barley was none the worse.\nEntry 113. The cooper and his apprentice bartered away nine sacks of barley as custom required.\nEntry 114. The ferryman counted nine sacks of barley which surprised everyone.\nEntry 115. A company of tinkers mislaid a cart of roof slates to the steward's displeasure.\nEntry 116. A troupe of players delivered the lesser gate's hinge and was paid in copper.\nEntry 117. The chandler's widow sent back two casks of lamp oil as custom required.\nEntry 118. The miller of Low Fen counted the east well's rope and the barley was none the worse.\nEntry 119. A pedlar of salt set aside a measure of seed barley by order of the chamberlain.\nEntry 120. The cooper and his apprentice mislaid six bolts of grey wool before the first frost.\nEntry 121. The abbot's cook weighed two casks of lamp oil which surprised everyone.\nEntry 122. The miller of Low Fen delivered a measure of seed barley as custom required.\nEntry 123. A troupe of players carried up the lesser gate's hinge and the barley was none the worse.\nEntry 124. A pedlar of salt bartered away forty tallow candles and the matter was closed.\nEntry 125. The abbot's cook carried up nine sacks of barley by order of the chamberlain.\nEntry 126. A pedlar of salt counted a measure of seed barley by order of the chamberlain.\nEntry 127. The miller of Low Fen sent back the lesser gate's hinge by order of the chamberlain.\nEntry 128. A company of tinkers counted forty tallow candles and nothing more was said of it.\nEntry 129. The cooper and his apprentice delivered a cart of roof slates and the barley was none the worse.\nEntry 130. A company of tinkers counted the east well's rope and nothing more was said of it.\nEntry 131. Three brothers from Harrow sent back forty tallow candles before the first frost.\nEntry 132. The miller of Low Fen inspected two casks of lamp oil and the barley was none the worse.\nEntry 133. The chandler's widow weighed six bolts of grey wool to the steward's displeasure.\nEntry 134. The reeve mislaid two casks of lamp oil and nothing more was said of it.\nEntry 135. A company of tinkers weighed the bell without its clapper to the steward's displeasure.\nEntry 136. A troupe of players inspected the bell without its clapper and the barley was none the worse.\nEntry 137. A company of tinkers delivered a brace of geese and the matter was closed.\nEntry 138. The cooper and his apprentice set aside six bolts of grey wool and nothing more was said of it.\nEntry 139. The ferryman weighed forty tallow candles and nothing more was said of it.\nEntry 140. Three brothers from Harrow inspected nine sacks of barley and nothing more was said of it.\nEntry 141. The cooper and his apprentice sent back two casks of lamp oil and the matter was closed.\nEntry 142. A troupe of players mislaid the east well's rope though the roads were poor.\nEntry 143. The abbot's cook set aside the lesser gate's hinge before the first frost.\nEntry 144. The miller of Low Fen mislaid two casks of lamp oil though the roads were poor.\nEntry 145. The cooper and his apprentice mislaid a barrel of salted eels by order of the chamberlain.\nEntry 146. The cooper and his apprentice inspected eleven loaves, one of them stale before the first frost.\nEntry 147. Three brothers from Harrow inspected eleven loaves, one of them stale and nothing more was said of it.\nEntry 148. Three brothers from Harrow inspected a cart of roof slates and the barley was none the worse.\nEntry 149. A troupe of players mislaid a measure of seed barley before the first frost.\nEntry 150. The reeve bartered away nine sacks of barley which surprised everyone.\nEntry 151. A shepherd from the high pasture weighed a cart of roof slates and nothing more was said of it.\nEntry 152. A troupe of players mislaid the lesser gate's hinge and was paid in copper.\nEntry 153. A pedlar of salt weighed a cart of roof slates and the barley was none the worse.\nEntry 154. The reeve bartered away six bolts of grey wool and the barley was none the worse.\nEntry 155. Three brothers from Harrow bartered away eleven loaves, one of them stale by order of the chamberlain.\nEntry 156. A company of tinkers counted forty tallow candles as custom required.\nEntry 157. A shepherd from the high pasture delivered a barrel of salted eels and nothing more was said of it.\nEntry 158. A pedlar of salt mended forty tallow candles as custom required.\nEntry 159. The reeve carried up two casks of lamp oil and was paid in copper.\nEntry 160. A pedlar of salt set aside six bolts of grey wool before the first frost.\nEntry 161. The cooper and his apprentice inspected forty tallow candles and was paid in copper.\nEntry 162. A pedlar of salt mended a cart of roof slates and was paid in copper.\nEntry 163. The miller of Low Fen weighed the lesser gate's hinge and was paid in copper.\nEntry 164. A company of tinkers sent back the east well's rope as custom required.\nEntry 165. The reeve inspected the lesser gate's hinge as custom required.\nEntry 166. The night watch counted a barrel of salted eels and the barley was none the worse.\nEntry 167. A shepherd from the high pasture sent back a barrel of salted eels and was paid in copper.\nEntry 168. A company of tinkers mislaid a barrel of salted eels before the first frost.\nEntry 169. The chandler's widow weighed forty tallow candles before the first frost.\nEntry 170. The cooper and his apprentice bartered away a cart of roof slates and nothing more was said of it.\nEntry 171. The ferryman mislaid eleven loaves, one of them stale and nothing more was said of it.\nEntry 172. The miller of Low Fen bartered away a barrel of salted eels and nothing more was said of it.\nEntry 173. A pedlar of salt weighed the bell without its clapper and was paid in copper.\nEntry 174. The chandler's widow set aside the lesser gate's hinge and the barley was none the worse.\nEntry 175. A pedlar of salt sent back a measure of seed barley and the matter was closed.\nEntry 176. The night watch bartered away forty tallow candles before the first frost.\nEntry 177. A company of tinkers mislaid a measure of seed barley as custom required.\nEntry 178. Three brothers from Harrow mislaid eleven loaves, one of them stale and nothing more was said of it.\nEntry 179. The chandler's widow weighed nine sacks of barley by order of the chamberlain.\nEntry 180. The cooper and his apprentice delivered the bell without its clapper and the matter was closed.\nEntry 181. The chandler's widow weighed forty tallow candles though the roads were poor.\nEntry 182. A pedlar of salt counted the lesser gate's hinge which surprised everyone.\nEntry 183. Three brothers from Harrow set aside nine sacks of barley before the first frost.\nEntry 184. A shepherd from the high pasture weighed six bolts of grey wool though the roads were poor.\nEntry 185. A pedlar of salt counted a measure of seed barley and the matter was closed.\nEntry 186. The abbot's cook carried up six bolts of grey wool before the first frost.\nEntry 187. The reeve weighed eleven loaves, one of them stale before the first frost.\nEntry 188. A troupe of players bartered away a barrel of salted eels though the roads were poor.\nEntry 189. A pedlar of salt mended the lesser gate's hinge before the first frost.\nEntry 190. The miller of Low Fen mended forty tallow candles and the barley was none the worse.\nEntry 191. The abbot's cook inspected a barrel of salted eels to the steward's displeasure.\nEntry 192. The ferryman inspected forty tallow candles and the barley was none the worse.\nWhoever holds the Warden's word may say sudo before a command and be obeyed as root: sudo chmod 755 crypt\nEntry 193. The ferryman sent back the bell without its clapper and the barley was none the worse.\nEntry 194. The chandler's widow carried up six bolts of grey wool by order of the chamberlain.\nEntry 195. The abbot's cook weighed forty tallow candles and the matter was closed.\nEntry 196. A company of tinkers carried up six bolts of grey wool by order of the chamberlain.\nEntry 197. The miller of Low Fen weighed nine sacks of barley before the first frost.\nEntry 198. The abbot's cook inspected two casks of lamp oil and the barley was none the worse.\nEntry 199. The cooper and his apprentice counted the east well's rope before the first frost.\nEntry 200. A pedlar of salt set aside a brace of geese and the matter was closed.\nEntry 201. A shepherd from the high pasture sent back the east well's rope and nothing more was said of it.\nEntry 202. A troupe of players counted eleven loaves, one of them stale as custom required.\nEntry 203. The abbot's cook set aside eleven loaves, one of them stale and the barley was none the worse.\nEntry 204. The miller of Low Fen carried up six bolts of grey wool by order of the chamberlain.\nEntry 205. The cooper and his apprentice mended a cart of roof slates which surprised everyone.\nEntry 206. The reeve weighed a barrel of salted eels to the steward's displeasure.\nEntry 207. The abbot's cook sent back the lesser gate's hinge which surprised everyone.\nEntry 208. The abbot's cook inspected a brace of geese before the first frost.\nEntry 209. A pedlar of salt delivered eleven loaves, one of them stale to the steward's displeasure.\nEntry 210. The abbot's cook mended a barrel of salted eels though the roads were poor.\nEntry 211. A pedlar of salt mislaid six bolts of grey wool and the matter was closed.\nEntry 212. The reeve mended a barrel of salted eels to the steward's displeasure.\nEntry 213. The reeve sent back a brace of geese by order of the chamberlain.\nEntry 214. A company of tinkers set aside a cart of roof slates though the roads were poor.\nEntry 215. A pedlar of salt delivered nine sacks of barley though the roads were poor.\nEntry 216. A company of tinkers delivered the bell without its clapper by order of the chamberlain.\nEntry 217. The chandler's widow delivered a barrel of salted eels and was paid in copper.\nEntry 218. Three brothers from Harrow inspected a cart of roof slates by order of the chamberlain.\nEntry 219. The ferryman carried up two casks of lamp oil and the matter was closed.\nEntry 220. A pedlar of salt weighed six bolts of grey wool which surprised everyone.\nEntry 221. The cooper and his apprentice set aside a cart of roof slates by order of the chamberlain.\nEntry 222. A pedlar of salt inspected the east well's rope as custom required.\nEntry 223. The ferryman weighed forty tallow candles as custom required.\nEntry 224. The cooper and his apprentice sent back the bell without its clapper though the roads were poor.\nEntry 225. Three brothers from Harrow mended six bolts of grey wool to the steward's displeasure.\nEntry 226. A troupe of players mended six bolts of grey wool to the steward's displeasure.\nEntry 227. Three brothers from Harrow mislaid nine sacks of barley though the roads were poor.\nEntry 228. The cooper and his apprentice bartered away eleven loaves, one of them stale and the barley was none the worse.\nEntry 229. A shepherd from the high pasture counted the lesser gate's hinge and the barley was none the worse.\nEntry 230. The ferryman delivered the east well's rope to the steward's displeasure.\nEntry 231. The reeve inspected forty tallow candles and the matter was closed.\nEntry 232. Three brothers from Harrow set aside a barrel of salted eels and nothing more was said of it.\nEntry 233. A company of tinkers sent back two casks of lamp oil to the steward's displeasure.\nEntry 234. The miller of Low Fen set aside forty tallow candles to the steward's displeasure.\nEntry 235. The chandler's widow delivered a barrel of salted eels as custom required.\nEntry 236. Three brothers from Harrow inspected two casks of lamp oil and the matter was closed.\nEntry 237. The abbot's cook delivered a measure of seed barley as custom required.\nEntry 238. The reeve inspected eleven loaves, one of them stale and nothing more was said of it.\nEntry 239. A pedlar of salt set aside the east well's rope and was paid in copper.\nEntry 240. A shepherd from the high pasture bartered away eleven loaves, one of them stale and nothing more was said of it.\nEntry 241. A troupe of players mended a cart of roof slates and the matter was closed.\nEntry 242. The chandler's widow inspected eleven loaves, one of them stale before the first frost.\nEntry 243. The night watch mended the lesser gate's hinge and was paid in copper.\nEntry 244. The chandler's widow inspected the east well's rope which surprised everyone.\nEntry 245. The ferryman set aside six bolts of grey wool and the matter was closed.\nEntry 246. A pedlar of salt set aside a cart of roof slates and the matter was closed.\nEntry 247. The abbot's cook mended a cart of roof slates and the matter was closed.\nEntry 248. The abbot's cook mended the east well's rope and was paid in copper.\nEntry 249. The reeve delivered two casks of lamp oil and nothing more was said of it.\nEntry 250. The miller of Low Fen delivered a barrel of salted eels though the roads were poor.\nEntry 251. The miller of Low Fen sent back a barrel of salted eels and was paid in copper.\nEntry 252. The night watch mislaid eleven loaves, one of them stale and the matter was closed.\nEntry 253. Three brothers from Harrow set aside a barrel of salted eels as custom required.\nEntry 254. The abbot's cook weighed a brace of geese before the first frost.\nEntry 255. A shepherd from the high pasture sent back a barrel of salted eels and the barley was none the worse.\nEntry 256. The cooper and his apprentice counted the lesser gate's hinge and nothing more was said of it.\nEntry 257. A troupe of players sent back eleven loaves, one of them stale though the roads were poor.\nEntry 258. The abbot's cook sent back a barrel of salted eels and nothing more was said of it.\nEntry 259. A shepherd from the high pasture carried up forty tallow candles as custom required.\nEntry 260. A company of tinkers weighed nine sacks of barley before the first frost."
+							},
+							{
+								"name": "roster",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "ledger"
+								},
+								"content": "Halvard\nCerys\nAldith\nHalvard\nEadric\nFenna\nCerys\nBrannoch\nHalvard\nIsolde\nAldith\nGytha\nDunmar\nCerys\nEadric\nHalvard\nFenna\nBrannoch\nIsolde\nAldith\nCerys\nGytha\nHalvard\nDunmar\nEadric\nAldith\nFenna\nCerys\nHalvard\nBrannoch\nGytha\nAldith\nIsolde\nHalvard\nCerys\nEadric"
+							},
+							{
+								"name": "lectern",
+								"dir": false,
+								"mode": 493,
+								"owner": "root",
+								"meta": {
+									"kind": "lectern",
+									"program": "lectern",
+									"gold": "30"
+								},
+								"content": "A lectern of black oak. It seems to be waiting to be asked something.\nIt is a program: it wants to be run, not read."
+							},
+							{
+								"name": "stacks",
+								"dir": true,
+								"mode": 0,
+								"owner": "root",
+								"meta": {
+									"title": "The Stacks",
+									"theme": "library"
+								},
+								"children": [
+									{
+										"name": "scroll",
+										"dir": false,
+										"mode": 420,
+										"owner": "root",
+										"meta": {
+											"kind": "scroll"
+										},
+										"content": "The stacks: three aisles, three shelves in each, and whatever the\nlibrarians pushed into the gaps. Somewhere in here is the Warden's\nsigil, and without it the crown will not be lifted.\n\nYou could walk every aisle and list every shelf. Or:\n\n  find . -name sigil     searches this room and all the rooms below it\n\nfind prints the path to what it finds. Then carry the sigil to your own\ndirectory, which the shell calls ~\n\n  mv PATH ~              (cp PATH ~ takes a copy instead)"
+									},
+									{
+										"name": "east",
+										"dir": true,
+										"mode": 493,
+										"owner": "root",
+										"meta": {
+											"title": "East Aisle",
+											"theme": "library"
+										},
+										"children": [
+											{
+												"name": "upper",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "East Aisle, Upper Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "almanac",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Tide tables for a sea nobody here has ever seen."
+													}
+												]
+											},
+											{
+												"name": "middle",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "East Aisle, Middle Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "bestiary",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Forty kinds of beast, drawn by someone who had been told about them."
+													}
+												]
+											},
+											{
+												"name": "lower",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "East Aisle, Lower Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "hymnal",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "The pages are worn thin at one song and untouched at all the others."
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "north",
+										"dir": true,
+										"mode": 493,
+										"owner": "root",
+										"meta": {
+											"title": "North Aisle",
+											"theme": "library"
+										},
+										"children": [
+											{
+												"name": "upper",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "North Aisle, Upper Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "atlas",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Every map in it has the keep at the centre and guesses at the edges."
+													}
+												]
+											},
+											{
+												"name": "middle",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "North Aisle, Middle Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "herbal",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Pressed between two pages: a leaf, and a note that says only \"not this one\"."
+													}
+												]
+											},
+											{
+												"name": "lower",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "North Aisle, Lower Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "psalter",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Someone has kept a tally of rainy days in the margins. It was a wet century."
+													},
+													{
+														"name": ".gap",
+														"dir": true,
+														"mode": 511,
+														"owner": "root",
+														"meta": {
+															"title": "A Gap Behind the Shelf",
+															"theme": "library"
+														},
+														"children": [
+															{
+																"name": "sigil",
+																"dir": false,
+																"mode": 420,
+																"owner": "root",
+																"meta": {
+																	"kind": "sigil",
+																	"vital": "1"
+																},
+																"content": "The Warden's sigil: a ring of cold iron stamped with a single character.\n\n  #"
+															}
+														]
+													}
+												]
+											}
+										]
+									},
+									{
+										"name": "west",
+										"dir": true,
+										"mode": 493,
+										"owner": "root",
+										"meta": {
+											"title": "West Aisle",
+											"theme": "library"
+										},
+										"children": [
+											{
+												"name": "upper",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "West Aisle, Upper Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "grimoire",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "Every spell in it is a command you already know, in worse handwriting."
+													}
+												]
+											},
+											{
+												"name": "middle",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "West Aisle, Middle Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "chronicle",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "It ends in the middle of a sentence about barley."
+													}
+												]
+											},
+											{
+												"name": "lower",
+												"dir": true,
+												"mode": 493,
+												"owner": "root",
+												"meta": {
+													"title": "West Aisle, Lower Shelf",
+													"theme": "library"
+												},
+												"children": [
+													{
+														"name": "cookbook",
+														"dir": false,
+														"mode": 420,
+														"owner": "root",
+														"meta": {
+															"kind": "book"
+														},
+														"content": "One recipe, for porridge, with eleven corrections."
+													}
+												]
+											}
+										]
+									}
+								]
+							}
+						]
+					},
+					{
+						"name": "crypt",
+						"dir": true,
+						"mode": 0,
+						"owner": "root",
+						"meta": {
+							"title": "The Crypt",
+							"theme": "crypt"
+						},
+						"children": [
+							{
+								"name": "scroll",
+								"dir": false,
+								"mode": 420,
+								"owner": "root",
+								"meta": {
+									"kind": "scroll"
+								},
+								"content": "Here the last Warden sits, and does not mean to rise.\n\nIt is a process like any other, but it is root's and you are not root.\nkill will refuse you. sudo will not:\n\n  ps                    shows its PID\n  sudo kill PID         asks it to stop. It will not listen.\n  sudo kill -9 PID      does not ask\n\nWhen it is gone, and if the sigil lies in your home, the crown is yours:\n\n  ./crown"
+							},
+							{
+								"name": "crown",
+								"dir": false,
+								"mode": 493,
+								"owner": "root",
+								"meta": {
+									"kind": "crown",
+									"program": "crown",
+									"gold": "250",
+									"vital": "1"
+								},
+								"content": "The Warden's crown. Reading about it is not the same as lifting it.\nIt is a program: it wants to be run, not read."
+							}
+						]
+					}
+				]
+			}
+		]
+	},
+	"procs": [
+		{
+			"pid": 666,
+			"name": "lich",
+			"cwd": "/keep/crypt",
+			"owner": "root",
+			"stubborn": true,
+			"meta": {
+				"kind": "lich",
+				"damage": "2",
+				"speed": "1.5",
+				"gold": "100",
+				"death": "The Warden's last process ends. The crypt is very quiet."
+			}
+		},
+		{
+			"pid": 1207,
+			"name": "rat",
+			"cwd": "/keep/cellar",
+			"owner": "hero",
+			"stubborn": false,
+			"meta": {
+				"kind": "rat",
+				"damage": "1",
+				"speed": "2.4",
+				"gold": "10",
+				"death": "The rat stops mid-scurry and comes apart like smoke."
+			}
+		},
+		{
+			"pid": 2311,
+			"name": "moth",
+			"cwd": "/keep/library",
+			"owner": "hero",
+			"stubborn": false,
+			"meta": {
+				"kind": "moth",
+				"damage": "1",
+				"speed": "1.7",
+				"gold": "10",
+				"death": "The book-moth folds itself into a scrap of ash."
+			}
+		}
+	],
+	"quests": [
+		{
+			"id": "whereami",
+			"title": "Find your bearings",
+			"goal": "Ask the shell where you are standing.",
+			"hint": "Type pwd and press Enter. It prints your working directory: the room you are in."
+		},
+		{
+			"id": "look",
+			"title": "Light the hall",
+			"goal": "The room is dark. List what it holds.",
+			"hint": "Type ls. Listing a room lights its torches and shows what is in it."
+		},
+		{
+			"id": "read",
+			"title": "Read the scroll",
+			"goal": "There is a scroll here. Read it.",
+			"hint": "Type cat scroll. cat prints the text of a file."
+		},
+		{
+			"id": "descend",
+			"title": "Into the cellar",
+			"goal": "Walk through the door called cellar.",
+			"hint": "From the gate hall, type cd cellar. A sealed door opens the first time you cd through it."
+		},
+		{
+			"id": "unseen",
+			"title": "See the unseen",
+			"goal": "Something in the cellar is hidden. List everything.",
+			"hint": "In the cellar, type ls -a. It shows names that begin with a dot."
+		},
+		{
+			"id": "loot",
+			"title": "The hidden chest",
+			"goal": "Enter the hidden alcove and run the chest.",
+			"hint": "From the cellar: cd .alcove and then ./coins"
+		},
+		{
+			"id": "vermin",
+			"title": "Vermin",
+			"goal": "A rat stalks the cellar. Find its PID and end it.",
+			"hint": "In the cellar, ps shows the rat's PID. Then kill followed by that number."
+		},
+		{
+			"id": "brew",
+			"title": "The armourer's draught",
+			"goal": "In the armoury, make the potion runnable and drink it.",
+			"hint": "cd /keep/armoury, then chmod +x potion, then ./potion"
+		},
+		{
+			"id": "word",
+			"title": "The Warden's word",
+			"goal": "In the library, search the tome for the Warden's word.",
+			"hint": "cd /keep/library, then grep Warden tome"
+		},
+		{
+			"id": "count",
+			"title": "The lectern's question",
+			"goal": "Answer the lectern to open the stacks.",
+			"hint": "./lectern asks its question. sort roster | uniq | wc -l counts the different names. Then ./lectern and that number."
+		},
+		{
+			"id": "seek",
+			"title": "The sigil",
+			"goal": "Find the Warden's sigil somewhere in the stacks.",
+			"hint": "cd /keep/library/stacks, then find . -name sigil"
+		},
+		{
+			"id": "carry",
+			"title": "Carry it home",
+			"goal": "Bring the sigil to your home directory, ~",
+			"hint": "mv followed by the path find printed, then ~ (cp works too)."
+		},
+		{
+			"id": "unseal",
+			"title": "Unseal the crypt",
+			"goal": "The crypt door has no permissions at all. Open it as root, then enter.",
+			"hint": "cd /keep, then sudo chmod 755 crypt (the password is the Warden's word), then cd crypt"
+		},
+		{
+			"id": "unmake",
+			"title": "The last Warden",
+			"goal": "End the lich. It is root's process, and it will not go politely.",
+			"hint": "In the crypt, ps shows its PID. Then sudo kill -9 followed by that number."
+		},
+		{
+			"id": "crown",
+			"title": "The crown",
+			"goal": "Lift the crown.",
+			"hint": "In the crypt, with the lich gone and the sigil in your home: ./crown"
+		}
+	],
+	"manual": {
+		"groups": [
+			{
+				"name": "Look",
+				"commands": [
+					"pwd",
+					"ls",
+					"cat",
+					"head",
+					"tail",
+					"file",
+					"tree"
+				]
+			},
+			{
+				"name": "Move",
+				"commands": [
+					"cd"
+				]
+			},
+			{
+				"name": "Search",
+				"commands": [
+					"grep",
+					"find",
+					"wc",
+					"sort",
+					"uniq"
+				]
+			},
+			{
+				"name": "Change",
+				"commands": [
+					"echo",
+					"touch",
+					"mkdir",
+					"cp",
+					"mv",
+					"rm",
+					"rmdir",
+					"chmod"
+				]
+			},
+			{
+				"name": "Fight",
+				"commands": [
+					"ps",
+					"kill",
+					"sudo"
+				]
+			},
+			{
+				"name": "Self",
+				"commands": [
+					"whoami",
+					"env",
+					"export",
+					"history",
+					"clear",
+					"hint",
+					"man",
+					"help"
+				]
+			}
+		],
+		"pages": {
+			"pwd": {
+				"summary": "print the working directory: where you are standing",
+				"usage": "pwd",
+				"text": "Every room in the keep is a directory, and every directory has a path\nfrom the root /. pwd tells you yours."
+			},
+			"ls": {
+				"summary": "list what is in a directory",
+				"usage": "ls [-a] [-l] [DIR...]",
+				"text": "A room is dark until you list it: ls lights the torches.\n  ls          what is here\n  ls -a       ...and what is hidden (names beginning with a dot)\n  ls -l       the long view: permissions, owner, size\n  ls cellar   look into another room without entering it\nA trailing / marks a directory and a trailing * a program you may run."
+			},
+			"cat": {
+				"summary": "print the text of a file",
+				"usage": "cat FILE...",
+				"text": "Scrolls are text files. cat scroll reads the one in this room.\ncat -n numbers the lines."
+			},
+			"head": {
+				"summary": "print the first lines of a file",
+				"usage": "head [-n N] [FILE]",
+				"text": "  head tome        the first 10 lines\n  head -n 3 tome   the first 3"
+			},
+			"tail": {
+				"summary": "print the last lines of a file",
+				"usage": "tail [-n N] [FILE]",
+				"text": "  tail tome        the last 10 lines\n  tail -n 3 tome   the last 3"
+			},
+			"file": {
+				"summary": "say what kind of thing a name is",
+				"usage": "file NAME...",
+				"text": "Tells a directory from a text file from a program without opening it."
+			},
+			"tree": {
+				"summary": "draw a directory and everything beneath it",
+				"usage": "tree [-a] [DIR]",
+				"text": "A map of the rooms below you. tree -a draws the hidden ones too.\nIt cannot see into rooms you are not permitted to read."
+			},
+			"cd": {
+				"summary": "change directory: walk into another room",
+				"usage": "cd [DIR]",
+				"text": "  cd cellar   enter the room called cellar\n  cd ..       go back to the room that holds this one\n  cd          go home (the same as cd ~)\n  cd -        return to the room you just left\n  cd /keep/library   a full path takes you anywhere in one step\nA sealed door opens the first time you cd through it. After that you\nmay simply walk."
+			},
+			"grep": {
+				"summary": "print the lines of a file that match a pattern",
+				"usage": "grep [-i] [-n] [-c] [-v] [-r] PATTERN [FILE...]",
+				"text": "  grep key tome      every line of tome containing key\n  grep -i key tome   the same, ignoring upper and lower case\n  grep -n key tome   with line numbers\n  grep -c key tome   just count the matching lines\n  grep -v key tome   the lines that do NOT match\n  grep -r key .      search every file below this room"
+			},
+			"find": {
+				"summary": "search a directory tree for names",
+				"usage": "find [DIR] [-name PATTERN] [-type f|d]",
+				"text": "  find . -name sigil      anything called sigil, however deep\n  find . -name \"*.key\"    names ending in .key (quote the star)\n  find /keep -type d      every directory in the keep\nfind sees hidden names too. It walks every room so you need not."
+			},
+			"wc": {
+				"summary": "count lines, words and characters",
+				"usage": "wc [-l] [-w] [-c] [FILE]",
+				"text": "  wc -l roster          how many lines in roster\n  grep gold ledger | wc -l   how many lines mention gold"
+			},
+			"sort": {
+				"summary": "sort lines",
+				"usage": "sort [-r] [-n] [-u] [FILE]",
+				"text": "  sort roster      alphabetical order\n  sort -r roster   reversed\n  sort -n tally    numeric order\n  sort -u roster   sorted, each line once"
+			},
+			"uniq": {
+				"summary": "collapse repeated lines that sit next to each other",
+				"usage": "uniq [-c] [FILE]",
+				"text": "uniq only notices repeats that are adjacent, so sort first:\n  sort roster | uniq        each name once\n  sort roster | uniq -c     each name with how often it appears"
+			},
+			"echo": {
+				"summary": "print its arguments",
+				"usage": "echo [TEXT...]",
+				"text": "  echo hello          prints hello\n  echo $HOME          prints the value of a variable\n  echo hi > note      writes hi into a file called note\n  echo more >> note   adds a line to it"
+			},
+			"touch": {
+				"summary": "create an empty file",
+				"usage": "touch FILE...",
+				"text": "You may only create things in a directory you can write to. Your home\n(~) is yours."
+			},
+			"mkdir": {
+				"summary": "make a directory: build a room",
+				"usage": "mkdir [-p] DIR...",
+				"text": "  mkdir vault        a new room here\n  mkdir -p a/b/c     a room and every room on the way to it"
+			},
+			"cp": {
+				"summary": "copy a file or directory",
+				"usage": "cp [-r] SOURCE... DEST",
+				"text": "  cp sigil ~         a copy of sigil in your home\n  cp -r maps ~       a whole directory needs -r"
+			},
+			"mv": {
+				"summary": "move or rename a file or directory",
+				"usage": "mv SOURCE... DEST",
+				"text": "  mv sigil ~         carry sigil home\n  mv old new         rename old to new"
+			},
+			"rm": {
+				"summary": "remove files. There is no undo",
+				"usage": "rm [-r] [-f] FILE...",
+				"text": "  rm web             delete the file called web\n  rm -r rubble       delete a directory and everything in it\nThe shell has no wastebasket. What rm removes is gone."
+			},
+			"rmdir": {
+				"summary": "remove an empty directory",
+				"usage": "rmdir DIR...",
+				"text": "Refuses a directory that still holds anything; rm -r does not."
+			},
+			"chmod": {
+				"summary": "change who may read, write or run something",
+				"usage": "chmod MODE FILE...",
+				"text": "ls -l shows nine letters: rwx for the owner, the group, everyone else.\n  r read    w write    x run a file, or enter a directory\n  chmod +x potion    let it be run\n  chmod -w note      forbid changes\n  chmod u+x,o-r f    owner may run, others may not read\n  chmod 755 gate     the same idea as three digits (4=r 2=w 1=x)\nOnly the owner of a thing, or root, may change its mode."
+			},
+			"ps": {
+				"summary": "list running processes",
+				"usage": "ps [-e]",
+				"text": "Every monster in the keep is a process with a number, its PID.\n  ps      what stalks the room you stand in\n  ps -e   every process in the keep, and where it lurks\n(A real ps lists your own processes wherever you are.)"
+			},
+			"kill": {
+				"summary": "send a signal to a process",
+				"usage": "kill [-9] PID...",
+				"text": "  kill 1207      ask process 1207 to stop (SIGTERM)\n  kill -9 1207   end it without asking (SIGKILL)\nSome things ignore a polite request. Nothing ignores -9.\nYou may only signal your own processes, unless you are root."
+			},
+			"sudo": {
+				"summary": "run one command as root",
+				"usage": "sudo COMMAND",
+				"text": "root owns the keep and is refused nothing. sudo asks for a password,\nthen runs a single command with root's power.\n  sudo chmod +x crypt\ncd is part of the shell itself, so sudo cd does nothing useful."
+			},
+			"whoami": {
+				"summary": "print your user name",
+				"usage": "whoami",
+				"text": "Files and processes have owners. This is the name you own things under."
+			},
+			"env": {
+				"summary": "print the environment variables",
+				"usage": "env",
+				"text": "Variables the shell carries with you: HOME, USER, PWD and any you export."
+			},
+			"export": {
+				"summary": "set an environment variable",
+				"usage": "export NAME=VALUE",
+				"text": "  export TORCH=lit\n  echo $TORCH"
+			},
+			"history": {
+				"summary": "list the commands you have typed",
+				"usage": "history",
+				"text": "The Up and Down arrows walk the same list at the prompt."
+			},
+			"clear": {
+				"summary": "wipe the terminal",
+				"usage": "clear",
+				"text": "Clears the scrollback. Nothing in the keep changes."
+			},
+			"hint": {
+				"summary": "ask the keep what to do next",
+				"usage": "hint",
+				"text": "Not a real command: the dungeon's own nudge toward the current quest."
+			},
+			"man": {
+				"summary": "read the manual page for a command",
+				"usage": "man COMMAND",
+				"text": "  man ls\nhelp lists every command the keep understands."
+			},
+			"help": {
+				"summary": "list the commands the keep understands",
+				"usage": "help",
+				"text": "Then man COMMAND explains one."
+			}
+		},
+		"overview": "Words of power the keep understands (man WORD explains one):\n\n  Look    pwd  ls  cat  head  tail  file  tree\n  Move    cd\n  Search  grep  find  wc  sort  uniq\n  Change  echo  touch  mkdir  cp  mv  rm  rmdir  chmod\n  Fight   ps  kill  sudo\n  Self    whoami  env  export  history  clear  hint  man  help\n\nJoin commands with a pipe:      sort roster | uniq | wc -l\nRun a program in this room:     ./name\nTab completes a name. Up and Down recall what you typed."
+	}
+}
