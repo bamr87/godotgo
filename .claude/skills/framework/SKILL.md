@@ -26,7 +26,7 @@ Two behaviours worth knowing: `objective_reached` fires exactly once per round, 
 
 ## SaveSystem (`core/save_system.gd`)
 
-Static, versioned JSON slots under `user://saves/`. `store(slot, dict)`, `fetch(slot, fallback)`, `has_slot`, `erase`, `slots()`, `sanitize`, `path_for`. A slot written by a newer schema version is refused rather than misread, and corrupt files fall back instead of raising.
+Static, versioned JSON slots under `user://saves/`. `store(slot, dict)`, `fetch(slot, fallback)`, `has_slot`, `erase`, `slots()`, `sanitize`, `path_for`. A slot written by a newer schema version is refused rather than misread, and corrupt files fall back instead of raising. `store` is atomic (scratch file, then rename), so an interrupted save keeps the previous one.
 
 ## ObjectPool (`util/object_pool.gd`)
 

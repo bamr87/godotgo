@@ -5,11 +5,11 @@ const SLOT := "framework_test"
 
 
 func before_each() -> void:
-	SaveSystem.erase(SLOT)
+	_clear()
 
 
 func after_each() -> void:
-	SaveSystem.erase(SLOT)
+	_clear()
 
 
 func test_store_then_fetch_round_trips() -> void:
@@ -75,3 +75,49 @@ func test_corrupt_json_falls_back() -> void:
 func test_slots_lists_what_is_on_disk() -> void:
 	SaveSystem.store(SLOT, {"a": 1})
 	assert_true(SaveSystem.slots().has(SLOT))
+
+
+func test_store_leaves_no_scratch_file_behind() -> void:
+	assert_eq(SaveSystem.store(SLOT, {"a": 1}), OK)
+	assert_false(FileAccess.file_exists(_temp_path()), "the scratch file is renamed, not kept")
+	assert_eq(int(SaveSystem.fetch(SLOT)["a"]), 1)
+
+
+func test_a_failed_write_leaves_the_previous_save_intact() -> void:
+	assert_eq(SaveSystem.store(SLOT, {"level": 7}), OK)
+	# A directory where the scratch file belongs makes the write fail before the
+	# slot itself is touched, standing in for a crash or a full disk mid-write.
+	assert_eq(DirAccess.make_dir_absolute(_temp_path()), OK)
+	assert_ne(SaveSystem.store(SLOT, {"level": 1}), OK, "the failure is reported")
+	assert_eq(int(SaveSystem.fetch(SLOT, {"level": 0})["level"]), 7, "the old save survives")
+
+
+func test_a_stale_scratch_file_is_ignored_and_replaced() -> void:
+	assert_eq(SaveSystem.store(SLOT, {"level": 4}), OK)
+	var stale := FileAccess.open(_temp_path(), FileAccess.WRITE)
+	stale.store_string('{"version": 1, "da')
+	stale.close()
+	assert_eq(int(SaveSystem.fetch(SLOT)["level"]), 4, "a torn scratch file never shadows the slot")
+	assert_false(SaveSystem.slots().has(SLOT + ".json"), "scratch files are not listed as slots")
+	assert_eq(SaveSystem.store(SLOT, {"level": 5}), OK)
+	assert_false(FileAccess.file_exists(_temp_path()))
+	assert_eq(int(SaveSystem.fetch(SLOT)["level"]), 5)
+
+
+func test_erase_also_removes_a_stale_scratch_file() -> void:
+	SaveSystem.store(SLOT, {"a": 1})
+	var stale := FileAccess.open(_temp_path(), FileAccess.WRITE)
+	stale.store_string("{")
+	stale.close()
+	assert_eq(SaveSystem.erase(SLOT), OK)
+	assert_false(FileAccess.file_exists(_temp_path()))
+
+
+func _temp_path() -> String:
+	return SaveSystem.path_for(SLOT) + SaveSystem.TEMP_SUFFIX
+
+
+func _clear() -> void:
+	if DirAccess.dir_exists_absolute(_temp_path()):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(_temp_path()))
+	SaveSystem.erase(SLOT)

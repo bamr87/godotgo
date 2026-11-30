@@ -44,6 +44,8 @@ var data := SaveSystem.fetch("progress", {"level": 1})
 
 A slot written by a newer `VERSION` is refused and the fallback returned, rather than half-read; corrupt JSON does the same without printing an engine error. Slot names are sanitised to `[a-z0-9_-]`, so a name from user input cannot escape the directory.
 
+`store()` writes the envelope to `<slot>.json.tmp` and renames it over the slot only once the write has succeeded, so a crash, a kill or a full disk mid-save leaves the previous save intact rather than a truncated file that `fetch()` would discard. A failed write returns the error and leaves the old slot untouched; `erase()` also clears a stale scratch file.
+
 ## ObjectPool
 
 `util/object_pool.gd`, a `Node`. Set `scene`, optionally `initial_size` and `max_size`.
