@@ -27,8 +27,8 @@ features:
     link: "framework/addons"
     docs: "README.md"
   - id: GODOTGO-002
-    title: "Sample games: orb-run, leap, swarm, shift, cascade"
-    description: "Five complete games, each on keyboard, mouse and gamepad: orb-run (first-person 3D gauntlet in two acts over five sectors: collect the orbs, then escape a rising hazard), leap (six-level precision platformer with wall jump, air dash, enemies, keys and medals), swarm (wave-survival roguelite shooter with seven enemy kinds, two bosses and fifteen draftable upgrades), shift (24-level push-puzzle campaign with six mechanics, hints and par from a built-in solver), cascade (collapse puzzler with chaining special tiles, sixteen Journey levels and an endless Surge mode). Every shipped level is proven finishable by the test suite"
+    title: "Sample games: orb-run, leap, swarm, shift, cascade, shellkeep"
+    description: "Six complete games, each on keyboard, mouse and gamepad: orb-run (first-person 3D gauntlet in two acts over five sectors: collect the orbs, then escape a rising hazard), leap (six-level precision platformer with wall jump, air dash, enemies, keys and medals), swarm (wave-survival roguelite shooter with seven enemy kinds, two bosses and fifteen draftable upgrades), shift (24-level push-puzzle campaign with six mechanics, hints and par from a built-in solver), cascade (collapse puzzler with chaining special tiles, sixteen Journey levels and an endless Surge mode), shellkeep (3D dungeon crawl that teaches the command line, played by typing shell commands). Every shipped level is proven finishable by the test suite"
     implemented: true
     status: shipped
     prd: [TBD]
@@ -88,3 +88,21 @@ features:
     prd: ["§1.1"]
     surface: docs
     docs: "docs/constitution.md"
+  - id: GODOTGO-009
+    title: "Shellkeep: a 3D dungeon crawl that teaches the command line"
+    description: "games/shellkeep: a first-person dungeon whose rooms are directories, objects are files and monsters are processes, played by typing real shell commands (ls, cd, cat, chmod, ps, kill, grep, pipes, find, sudo) into an in-game terminal backed by a virtual filesystem with owners and permissions; fifteen quests from pwd to the crown; an engine-neutral core exported as port/keep.json and port/transcript.json so the game can be ported (Rewind Arcade guide in PORTING.md) and the port checked"
+    implemented: true
+    status: shipped
+    prd: [TBD]
+    surface: ui
+    link: "games/shellkeep"
+    docs: "games/shellkeep/README.md"
+  - id: GODOTGO-010
+    title: "Shellkeep as the engine for command-line dungeons, with a web build"
+    description: "Planned: games/shellkeep plays a dungeon supplied as data (rooms, files, processes, quests and encounters in the shellkeep-dungeon format, with no rule naming a room or a program in code) and exports a static web build of a chosen dungeon (a Web preset, a bundled monospace font, a second key where the browser keeps Esc). GodotGo is the ENGINE in a three-repository alignment: bashcrawl is the source of the dungeon and Rewind Arcade distributes the build. The original keep stays as the built-in dungeon and the test fixture; content from bashcrawl is an input at build time and is never committed here (ADR 0002). Hub roadmap FF-NEW:command-line-dungeon-alignment."
+    implemented: false
+    status: planned
+    prd: [FR5]
+    surface: ui
+    link: "games/shellkeep"
+    docs: "games/shellkeep/README.md"

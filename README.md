@@ -13,7 +13,7 @@ The repository root is not a Godot project. Each project is a directory with its
 ## Features
 
 - One shared framework addon (`addons/godotgo`) symlinked into every game
-- Five sample games that exercise it: orb-run, leap, swarm, shift and cascade
+- Six sample games that exercise it: orb-run, leap, swarm, shift, cascade and shellkeep
 - Project-aware tools to verify, test, smoke-run, export and scaffold any game the same way
 - A pinned Godot 4.7.2 shared by the host, the Docker image and CI
 - Generated placeholder sprites, sounds and meshes
@@ -52,6 +52,7 @@ Each one exists to exercise a different part of the framework. [docs/verificatio
 | [swarm](games/swarm/) | Wave-survival roguelite shooter: seven enemy kinds, two bosses, experience and fifteen upgrades drafted three cards at a time, a dash and a combo | Three capped object pools under real load, state-machine enemies and bosses, waves and card draws that replay from a seed, a build that is pure maths |
 | [shift](games/shift/) | Push-puzzle campaign of 24 levels in six wings: ice, pits, plates and gates, one-way tiles, teleporters and coloured crates, with hints, par and stars | A pure-logic core with exact undo and no physics node anywhere, a solver that sets par and gives hints, saved progress |
 | [cascade](games/cascade/) | Collapse puzzler: big groups leave bombs, line clearers and prisms that set each other off in chains. Sixteen Journey levels with objectives, and an endless Surge mode | Board rules as pure logic, tile views from an uncapped pool, a state machine that sequences every pop and locks input, levels and Surge rows that rebuild from a seed |
+| [shellkeep](games/shellkeep/) | 3D command-line dungeon crawl | A game that is mostly not a scene: a shell, a filesystem and the rules as plain logic the whole game can be played through from a test, a room drawn from data, and an engine-neutral export a port can be checked against |
 
 Every game is the same shape: rules live in a `Session` subclass registered as the autoload `Game`, scenes wire themselves to its signals, and the whole round is testable without a display. All of them play on keyboard and mouse or a gamepad.
 

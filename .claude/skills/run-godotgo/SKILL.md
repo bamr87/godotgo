@@ -1,9 +1,9 @@
 ---
 name: run-godotgo
-description: Build, run, drive and screenshot the GodotGo games (leap, orb-run, shift, swarm, cascade). Use when asked to start a game, play it, interact with it, see what it looks like, take a screenshot, or check that a change actually looks right on screen.
+description: Build, run, drive and screenshot the GodotGo games (leap, orb-run, shift, swarm, cascade, shellkeep). Use when asked to start a game, play it, interact with it, see what it looks like, take a screenshot, or check that a change actually looks right on screen.
 ---
 
-Five Godot 4 games live in this workspace. Drive any of them with `.claude/skills/run-godotgo/drive.sh`, which runs the real game with a real renderer, sends scripted input (actions, the pointer, clicks), and writes PNG screenshots you can open. It runs in the toolchain container under Xvfb with software Vulkan (no GPU, no display, nothing installed but Docker), or on the host in a real window when `GODOTGO_DRIVE_HOST=1`.
+Six Godot 4 games live in this workspace. Drive any of them with `.claude/skills/run-godotgo/drive.sh`, which runs the real game with a real renderer, sends scripted input (actions, the pointer, clicks), and writes PNG screenshots you can open. It runs in the toolchain container under Xvfb with software Vulkan (no GPU, no display, nothing installed but Docker), or on the host in a real window when `GODOTGO_DRIVE_HOST=1`.
 
 All paths are relative to the repository root.
 
@@ -23,7 +23,7 @@ Either of:
 GODOTGO_DRIVE_HOST=1 .claude/skills/run-godotgo/drive.sh <game> [steps] [out-dir]
 ```
 
-`<game>` is `leap`, `orb-run`, `shift`, `swarm` or `cascade`. Screenshots default to `build/shots/` (gitignored). Steps default to `wait:60,shot:boot,state`.
+`<game>` is `leap`, `orb-run`, `shift`, `swarm`, `cascade` or `shellkeep`. Screenshots default to `build/shots/` (gitignored). Steps default to `wait:60,shot:boot,state`.
 
 Real runs, each taking a game from its boot screen into play:
 
@@ -69,6 +69,7 @@ Actions per game, from each `project.godot`. Menus in every game also answer the
 | shift | `move_up move_down move_left move_right undo redo restart hint menu next_level mute` |
 | swarm | `move_up move_down move_left move_right aim_up aim_down aim_left aim_right fire dash pause restart` |
 | cascade | `move_up move_down move_left move_right pop hint raise pause restart next_level` |
+| shellkeep | `move_forward move_back move_left move_right turn_left turn_right sprint terminal restart` |
 
 How each game boots, which decides the first step of a drive:
 
@@ -79,6 +80,7 @@ How each game boots, which decides the first step of a drive:
 | cascade | The title, over a **paused** session | `tap:ui_accept` (Journey), then `tap:ui_accept` again on the level map |
 | orb-run | The next unbeaten sector, already playing | nothing |
 | shift | The next unsolved level, already playing | nothing (`tap:menu` opens the level select) |
+| shellkeep | The prompt, with the world held still | nothing a step can do: it is played by typing (see the gotcha below) |
 
 ### Reading the result
 
@@ -134,11 +136,13 @@ the game's `_ready` work has not run, so you get a black rectangle that looks ex
 - **Frames are not wall-clock.** Under Xvfb with no vsync the engine free-runs
 at roughly 150 fps, so counting *rendered* frames made `press:move_right:90` last 0.6 s rather than 1.5 s. The driver counts physics frames instead.
 - **`driver.gd` lives outside every Godot project**, so `res://` cannot address
-it. It is passed to `--script` as an absolute filesystem path, which Godot accepts. Do not move it into a project to "fix" this — it is shared by all five games, and this is why `drive.sh` builds `/workspace/...` paths for the container.
+it. It is passed to `--script` as an absolute filesystem path, which Godot accepts. Do not move it into a project to "fix" this — it is shared by every game, and this is why `drive.sh` builds `/workspace/...` paths for the container.
 - **Screenshot size is the project's viewport, not the Xvfb screen.** Xvfb runs
-at 1280x720; leap, shift, swarm and cascade produce 960x540 because that is their configured viewport. Only orb-run is 1280x720.
+at 1280x720; leap, shift, swarm and cascade produce 960x540 because that is their configured viewport. Only orb-run and shellkeep are 1280x720.
 - **Orb Run's camera turns with actions.** `look_left`, `look_right`, `look_up`
 and `look_down` are bound to the arrow keys and the right stick, so `press:look_left:25` turns the view; the driver sends no relative mouse motion.
+- **Shellkeep is played by typing, and the driver has no verb for text.** It
+boots at its prompt with the world held still, so `press:move_forward` does nothing until the prompt is left, and no step can type a command. `shot` and `state` work. To see more than the first room, play it from a script instead: everything goes through `Game.run_line("ls")`, and `games/shellkeep/port/transcript.json` lists whole sessions.
 - **Shift refuses illegal moves, correctly.** `tap:move_down` into a wall
 registers no move, and a tap that lands while a slide is still animating is buffered or dropped, so "3 taps, Moves 2" is the game working, not the driver failing. Leave `wait:15` between moves.
 - **A host run can stall with its window open.** Now and then a window is never
@@ -157,7 +161,7 @@ panel that only appears on a win: write a `SceneTree` script that sets the situa
 | `state` says `PAUSED` and nothing happens | The game is waiting behind its menu; see the boot table. |
 | Screenshot is black | Photographed too early, or the scene really is broken. Raise `--settle`, and take a second shot later in the run to tell the two apart. |
 | A host run prints `Terminated` | It hit `GODOTGO_DRIVE_TIMEOUT`. Either the steps really take longer than that, or the window stalled; run it again. |
-| `framework has no main scene; drive a game instead` | `framework` is a library project. Drive `leap`, `orb-run`, `shift`, `swarm` or `cascade`. |
+| `framework has no main scene; drive a game instead` | `framework` is a library project. Drive `leap`, `orb-run`, `shift`, `swarm`, `cascade` or `shellkeep`. |
 
 ## The harness
 
