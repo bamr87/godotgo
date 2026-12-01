@@ -1,0 +1,327 @@
+[1;34m[debug][m config path: /home/deck/.config/furnace
+[1;34m[debug][m opening config for read: /home/deck/.config/furnace/furnace.cfg
+[1;37m[trace][m trying: /home/deck/.config/furnace/furnace.cfg
+[1;32m[info][m loading config.
+[1;34m[debug][m end of file (Inappropriate ioctl for device)
+[1;37m[trace][m locale: en_US.UTF-8
+[1;37m[trace][m locale: en_US.UTF-8
+[1;37m[trace][m bind text domain: /home/deck/bamr87/projects/godotgo/.studio-bin/furnace/squashfs-root/usr/bin/locale
+[1;37m[trace][m bind text domain: /home/deck/bamr87/projects/godotgo/.studio-bin/furnace/squashfs-root/usr/bin/../share/locale
+[1;37m[trace][m text domain 1: /home/deck/bamr87/projects/godotgo/.studio-bin/furnace/squashfs-root/usr/bin/../share/locale
+[1;37m[trace][m text domain 2: furnace
+[1;32m[info][m Furnace version 0.6.8.3.
+[1;34m[debug][m registering systems...
+[1;34m[debug][m registering ROM exports...
+[1;32m[info][m loading module...
+[1;34m[debug][m trying zlib...
+[1;34m[debug][m zlib inflate: incorrect header check
+[1;34m[debug][m not zlib. loading as raw...
+[1;34m[debug][m detected a ProTracker module
+[1;32m[info][m Gem Grove
+[1;34m[debug][m reading samples... (31)
+[1;34m[debug][m 1: square lead
+[1;37m[trace][m initInternal(8,32)
+[1;34m[debug][m 2: triangle bass
+[1;37m[trace][m initInternal(8,32)
+[1;34m[debug][m 3: noise hat
+[1;37m[trace][m initInternal(8,1200)
+[1;34m[debug][m 4: kick
+[1;37m[trace][m initInternal(8,2400)
+[1;34m[debug][m 5: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 6: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 7: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 8: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 9: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 10: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 11: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 12: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 13: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 14: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 15: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 16: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 17: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 18: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 19: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 20: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 21: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 22: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 23: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 24: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 25: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 26: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 27: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 28: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 29: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 30: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m 31: 
+[1;37m[trace][m initInternal(8,0)
+[1;34m[debug][m restart position byte: 7f
+[1;34m[debug][m reading sample data...
+[1;37m[trace][m - 0: 3132 32 32
+[1;37m[trace][m - 1: 3164 32 32
+[1;37m[trace][m - 2: 3196 1200 1200
+[1;37m[trace][m - 3: 4396 2400 2400
+[1;37m[trace][m - 4: 6796 0 0
+[1;37m[trace][m - 5: 6796 0 0
+[1;37m[trace][m - 6: 6796 0 0
+[1;37m[trace][m - 7: 6796 0 0
+[1;37m[trace][m - 8: 6796 0 0
+[1;37m[trace][m - 9: 6796 0 0
+[1;37m[trace][m - 10: 6796 0 0
+[1;37m[trace][m - 11: 6796 0 0
+[1;37m[trace][m - 12: 6796 0 0
+[1;37m[trace][m - 13: 6796 0 0
+[1;37m[trace][m - 14: 6796 0 0
+[1;37m[trace][m - 15: 6796 0 0
+[1;37m[trace][m - 16: 6796 0 0
+[1;37m[trace][m - 17: 6796 0 0
+[1;37m[trace][m - 18: 6796 0 0
+[1;37m[trace][m - 19: 6796 0 0
+[1;37m[trace][m - 20: 6796 0 0
+[1;37m[trace][m - 21: 6796 0 0
+[1;37m[trace][m - 22: 6796 0 0
+[1;37m[trace][m - 23: 6796 0 0
+[1;37m[trace][m - 24: 6796 0 0
+[1;37m[trace][m - 25: 6796 0 0
+[1;37m[trace][m - 26: 6796 0 0
+[1;37m[trace][m - 27: 6796 0 0
+[1;37m[trace][m - 28: 6796 0 0
+[1;37m[trace][m - 29: 6796 0 0
+[1;37m[trace][m - 30: 6796 0 0
+[1;34m[debug][m converting module...
+[1;34m[debug][m finding subsongs...
+[1;32m[info][m initializing audio.
+[1;37m[trace][m listing audio devices
+[1;37m[trace][m setting callback
+[1;37m[trace][m calling init
+[1;34m[debug][m SDL audio driver: pulseaudio
+[1;37m[trace][m opening audio device...
+[1;37m[trace][m got info: 2 channels, 1024 bufsize
+[1;37m[trace][m allocating oscBuf...
+[1;32m[info][m initializing MIDI.
+[1;34m[debug][m listing devices.
+[1;34m[debug][m got port count.
+[1;37m[trace][m no MIDI input device selected.
+[1;37m[trace][m no MIDI output device selected.
+[1;37m[trace][m initAudioBackend done
+[1;37m[trace][m creating blip_buf
+[1;37m[trace][m setting blip rate of samp_bb (44100.000000)
+[1;37m[trace][m initializing dispatch...
+[1;34m[debug][m rendering samples...
+[1;37m[trace][m initInternal(16,32)
+[1;37m[trace][m initInternal(16,32)
+[1;37m[trace][m initInternal(16,1200)
+[1;37m[trace][m initInternal(16,2400)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;37m[trace][m initInternal(16,0)
+[1;32m[info][m initializing GUI.
+[1;37m[trace][m setting window type to NORMAL.
+[1;34m[debug][m initializing video...
+[1;37m[trace][m video backend: x11
+[1;37m[trace][m scaling managed by application.
+[1;34m[debug][m auto-detecting UI scale factor.
+[1;34m[debug][m scale factor: 1.000000
+[1;37m[trace][m loading image 0 to pool.
+[1;37m[trace][m 256x256
+[1;37m[trace][m portrait: 0 (1280x800)
+[1;34m[debug][m bounds check: display 0 is at 25x25x3415x1365: xy
+[1;37m[trace][m window size: 1280x800
+[1;37m[trace][m requested backend: OpenGL 3.0
+[1;32m[info][m render backend: OpenGL 3.0
+[1;34m[debug][m creating window...
+[1;37m[trace][m available render drivers:
+[1;37m[trace][m - opengl
+[1;37m[trace][m - software
+[1;34m[debug][m starting render backend...
+[1;37m[trace][m render backend started
+[1;37m[trace][m canvas size: 1280x800
+[1;37m[trace][m max texture size: 65536x65536
+[1;34m[debug][m preparing user interface...
+[1;34m[debug][m opening user presets: /home/deck/.config/furnace/presets.cfg
+[1;37m[trace][m trying: /home/deck/.config/furnace/presets.cfg
+[1;37m[trace][m fopen(): No such file or directory
+[1;37m[trace][m trying: /home/deck/.config/furnace/presets.cfg.1
+[1;37m[trace][m fopen(): No such file or directory
+[1;37m[trace][m trying: /home/deck/.config/furnace/presets.cfg.2
+[1;37m[trace][m fopen(): No such file or directory
+[1;37m[trace][m trying: /home/deck/.config/furnace/presets.cfg.3
+[1;37m[trace][m fopen(): No such file or directory
+[1;37m[trace][m trying: /home/deck/.config/furnace/presets.cfg.4
+[1;37m[trace][m fopen(): No such file or directory
+[1;34m[debug][m presets file does not exist
+[1;34m[debug][m auto-detecting UI scale factor.
+[1;34m[debug][m scale factor: 1.000000
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;37m[trace][m addFontZlib...
+[1;34m[debug][m building font...
+[1;34m[debug][m preparing layout...
+[1;37m[trace][m simple formats: 23
+[1;37m[trace][m format 0: AIFF (Apple/SGI) (aiff)
+
+[1;37m[trace][m format 1: AU (Sun/NeXT) (au)
+
+[1;37m[trace][m format 2: AVR (Audio Visual Research) (avr)
+
+[1;37m[trace][m format 3: CAF (Apple Core Audio File) (caf)
+
+[1;37m[trace][m format 4: HTK (HMM Tool Kit) (htk)
+
+[1;37m[trace][m format 5: IFF (Amiga IFF/SVX8/SV16) (iff)
+
+[1;37m[trace][m format 6: MAT4 (GNU Octave 2.0 / Matlab 4.2) (mat)
+
+[1;37m[trace][m format 7: MAT5 (GNU Octave 2.1 / Matlab 5.0) (mat)
+
+[1;37m[trace][m format 8: MPC (Akai MPC 2k) (mpc)
+
+[1;37m[trace][m format 9: PAF (Ensoniq PARIS) (paf)
+
+[1;37m[trace][m format 10: PVF (Portable Voice Format) (pvf)
+
+[1;37m[trace][m format 11: RAW (header-less) (raw)
+
+[1;37m[trace][m format 12: RF64 (RIFF 64) (rf64)
+
+[1;37m[trace][m format 13: SD2 (Sound Designer II) (sd2)
+
+[1;37m[trace][m format 14: SDS (Midi Sample Dump Standard) (sds)
+
+[1;37m[trace][m format 15: SF (Berkeley/IRCAM/CARL) (sf)
+
+[1;37m[trace][m format 16: VOC (Creative Labs) (voc)
+
+[1;37m[trace][m format 17: W64 (SoundFoundry WAVE 64) (w64)
+
+[1;37m[trace][m format 18: WAV (Microsoft) (wav)
+
+[1;37m[trace][m format 19: WAV (NIST Sphere) (wav)
+
+[1;37m[trace][m format 20: WAVEX (Microsoft) (wav)
+
+[1;37m[trace][m format 21: WVE (Psion Series 3) (wve)
+
+[1;37m[trace][m format 22: XI (FastTracker 2) (xi)
+
+[1;32m[info][m done!
+[1;34m[debug][m key input: event filter
+[1;37m[trace][m window exposed
+[1;37m[trace][m window moved to 1088x384
+[1;37m[trace][m updateWindow is true
+[1;37m[trace][m updating scrConf
+[1;37m[trace][m restoring swap interval...
+[1;34m[debug][m initializing small sinc integral table.
+[1;37m[trace][m playSub() called
+[1;37m[trace][m goal: 0 goalRow: 0
+[1;37m[trace][m playSub() took 44µs
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 71194
+[1;37m[trace][m end of orders reached
+[1;34m[debug][m last loop pos: 256 for a size of 1024 and runLeftG of 768
+[1;37m[trace][m finish selection: 1.1,4 - 1.1,5
+[1;37m[trace][m finish selection: 1.1,7 - 3.3,23
+[1;37m[trace][m finish selection: 1.2,22 - 3.3,28
+[1;37m[trace][m finish selection: 1.0,25 - 1.0,25
+[1;37m[trace][m end of orders reached
+[1;34m[debug][m last loop pos: 512 for a size of 1024 and runLeftG of 512
+[1;37m[trace][m backupPath: /home/deck/.config/furnace/backups
+[1;37m[trace][m curFileName: /home/deck/bamr87/projects/godotgo/games/gem-grove/art/furnace/gem_grove.mod
+[1;34m[debug][m saving backup...
+[1;37m[trace][m writing file...
+[1;34m[debug][m backup saved.
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 71757
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 72320
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 72963
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 73526
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 74089
+[1;34m[debug][m growing dispatch 0x1a92f80 bbIn to 74733
+[1;37m[trace][m end of orders reached
+[1;34m[debug][m last loop pos: 599 for a size of 1024 and runLeftG of 425
+[1;37m[trace][m end of orders reached
+[1;34m[debug][m last loop pos: 644 for a size of 1024 and runLeftG of 380
+[1;37m[trace][m window hidden
+[1;37m[trace][m window minimized
+[1;37m[trace][m window restored
+[1;37m[trace][m window shown
+[1;37m[trace][m window exposed
+[1;37m[trace][m updateWindow is true
+[1;37m[trace][m updating scrConf
+[1;37m[trace][m restoring swap interval...
+[1;37m[trace][m backupPath: /home/deck/.config/furnace/backups
+[1;37m[trace][m curFileName: /home/deck/bamr87/projects/godotgo/games/gem-grove/art/furnace/gem_grove.mod
+[1;34m[debug][m saving backup...
+[1;37m[trace][m writing file...
+[1;34m[debug][m backup saved.
+[1;32m[info][m closing GUI.
+[1;32m[info][m saving config.
+[1;34m[debug][m rotating config files...
+[1;37m[trace][m remove /home/deck/.config/furnace/furnace.cfg.4
+[1;37m[trace][m move /home/deck/.config/furnace/furnace.cfg.3 to /home/deck/.config/furnace/furnace.cfg.4
+[1;37m[trace][m move /home/deck/.config/furnace/furnace.cfg.2 to /home/deck/.config/furnace/furnace.cfg.3
+[1;37m[trace][m move /home/deck/.config/furnace/furnace.cfg.1 to /home/deck/.config/furnace/furnace.cfg.2
+[1;37m[trace][m move /home/deck/.config/furnace/furnace.cfg to /home/deck/.config/furnace/furnace.cfg.1
+[1;34m[debug][m opening config for write: /home/deck/.config/furnace/furnace.cfg
+[1;34m[debug][m config file written successfully.
+[1;32m[info][m stopping engine.
+[1;32m[info][m closing audio output.
+[1;37m[trace][m terminating dispatch...
