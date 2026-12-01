@@ -19,7 +19,8 @@
 # These are Linux x86_64 builds. On SteamOS the root filesystem stays untouched.
 set -o pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-cd "$GODOTGO_ROOT"
+godotgo_help "$@"
+cd "$GODOTGO_ROOT" || exit 1
 
 manifest="$GODOTGO_ROOT/tools/studio-tools.tsv"
 bin_root="$GODOTGO_ROOT/.studio-bin"
@@ -33,8 +34,7 @@ for arg in "$@"; do
 		--force) force=1 ;;
 		--list) mode=list ;;
 		--uninstall) mode=uninstall ;;
-		-h | --help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
-		-*) echo "usage: tools/install_studio.sh [--force] [--list] [--uninstall] [name ...]" >&2; exit 2 ;;
+		-*) godotgo_reject_option "$arg" ;;
 		*) want="$want $arg" ;;
 	esac
 done
@@ -214,6 +214,10 @@ while IFS="$(printf '\t')" read -r name ver kind role lic sha url entry; do
 			exe_rel=""
 			;;
 		*) die "$name: unknown kind '$kind'" ;;
+	esac
+
+	case "$kind" in
+		tar | zip) [ -n "$exe_rel" ] || die "$name: no '$entry' found in the archive" ;;
 	esac
 
 	# Everything else was staged and is swapped in whole, so an interrupted

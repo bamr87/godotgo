@@ -14,13 +14,16 @@
 # started on the host, where it gets the real display, GPU, audio and gamepads.
 set -o pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
-cd "$GODOTGO_ROOT"
+# Help is the first argument's, or a subcommand's own: everything after a tool
+# name belongs to that tool.
+godotgo_help "${1:-}"
+cd "$GODOTGO_ROOT" || exit 1
 
 bin_root="$GODOTGO_ROOT/.studio-bin"
 manifest="$GODOTGO_ROOT/tools/studio-tools.tsv"
 
 die() { echo "studio: $*" >&2; exit 1; }
-usage() { sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { godotgo_usage "$GODOTGO_TOOL"; }
 
 on_host() {
 	if [ -f /.flatpak-info ] && command -v flatpak-spawn >/dev/null 2>&1; then
@@ -63,6 +66,9 @@ probe_summary() {
 }
 
 cmd_doctor() {
+	godotgo_help "$@"
+	godotgo_no_options "$@"
+	[ $# -eq 0 ] || godotgo_usage_error "doctor takes no arguments"
 	local bad=0 name args out rc
 	for name in $(apps); do
 		if [ ! -x "$bin_root/bin/$name" ]; then
@@ -84,7 +90,9 @@ cmd_doctor() {
 			out="$(on_host timeout 20 "$bin_root/bin/$name" $args </dev/null 2>&1)"
 			rc=$?
 		fi
-		if [ "$rc" -eq 0 ] || { [ "$name" = rfxgen ] && [ -n "$out" ]; }; then
+		# rfxgen exits non-zero after printing its help: accept that only when the
+		# help text is there, never for a crash, a timeout or a missing library.
+		if [ "$rc" -eq 0 ] || { [ "$name" = rfxgen ] && [ "$rc" -lt 124 ] && printf '%s' "$out" | grep -qi 'usage'; }; then
 			printf '  %-12s ok         %s\n' "$name" "$(probe_summary "$out")"
 		else
 			printf '  %-12s FAILED     exit %s: %s\n' "$name" "$rc" "$(printf '%s' "$out" | tail -1 | cut -c1-80)"
@@ -115,7 +123,9 @@ addon_dir() {
 # the game's committed source, so CI and every clone have it. The copy carries a
 # provenance note naming the release and licence it came from.
 cmd_addon() {
-	[ $# -eq 2 ] || die "usage: tools/studio.sh addon <yati|ldtk-importer> <project>"
+	godotgo_help "$@"
+	godotgo_no_options "$@"
+	[ $# -eq 2 ] || godotgo_usage_error "addon needs <yati|ldtk-importer> <project>"
 	local name="$1" proj dir src
 	proj="$(godotgo_resolve "$2")" || exit 2
 	[ "$proj" != framework ] || die "importers belong to games, not to the framework"
@@ -141,25 +151,42 @@ cmd_addon() {
 	echo "    verify with: tools/verify.sh ${proj#games/}"
 }
 
-desktop_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+# Inside a Flatpak, XDG_DATA_HOME is the app's private directory, which the host
+# menu and Steam never read: write to the host's own data directory instead.
+if [ -f /.flatpak-info ]; then
+	desktop_dir="${HOST_XDG_DATA_HOME:-$HOME/.local/share}/applications"
+else
+	desktop_dir="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
+fi
 
 cmd_desktop() {
-	local name role f
-	mkdir -p "$desktop_dir"
+	godotgo_help "$@"
+	local name role f exec_line
+	for f in "$@"; do
+		case "$f" in
+			--remove) ;;
+			-*) godotgo_reject_option "$f" ;;
+			*) godotgo_usage_error "desktop takes only --remove, not '$f'" ;;
+		esac
+	done
+	[ $# -le 1 ] || godotgo_usage_error "desktop takes at most one argument"
 	if [ "${1:-}" = --remove ]; then
 		rm -f "$desktop_dir"/godotgo-*.desktop
 		echo "==> removed GodotGo menu entries"
 		return
 	fi
+	mkdir -p "$desktop_dir"
 	for name in $(apps) godot; do
 		if [ "$name" = godot ]; then
 			role="Godot $GODOTGO_GODOT_VERSION editor (workspace pin)"
-			exec_line="$GODOTGO_ROOT/tools/godot.sh --project-manager"
+			# The project manager can open a wired project, so Godot AI telemetry
+			# stays off here too (AGENTS.md: Godot AI).
+			exec_line="env GODOT_AI_DISABLE_TELEMETRY=1 \"$GODOTGO_ROOT/tools/godot.sh\" --project-manager"
 			[ -x "$GODOTGO_ROOT/.godot-bin/godot" ] || continue
 		else
 			[ -x "$bin_root/bin/$name" ] || continue
 			role="$(field "$name" 4)"
-			exec_line="$bin_root/bin/$name"
+			exec_line="\"$bin_root/bin/$name\""
 		fi
 		f="$desktop_dir/godotgo-$name.desktop"
 		cat >"$f" <<EOF
@@ -176,23 +203,32 @@ EOF
 	echo "==> menu entries written. In Steam: Games > Add a Non-Steam Game to My Library, then pick the 'GodotGo:' entries."
 }
 
-[ $# -ge 1 ] || { usage; exit 2; }
+[ $# -ge 1 ] || { usage >&2; exit 2; }
 sub="$1"
 shift
 case "$sub" in
 	-h | --help | help) usage ;;
 	list) exec tools/install_studio.sh --list ;;
-	doctor) cmd_doctor ;;
+	doctor) cmd_doctor "$@" ;;
 	addon) cmd_addon "$@" ;;
 	desktop) cmd_desktop "$@" ;;
 	godot)
 		[ $# -ge 1 ] || die "usage: tools/studio.sh godot <project>"
+		godotgo_no_options "$1"
 		proj="$(godotgo_resolve "$1")" || exit 2
 		shift
-		on_host "$GODOTGO_ROOT/tools/godot.sh" --editor --path "$GODOTGO_ROOT/$proj" "$@"
+		# A project wired for Godot AI opens only through godot_ai.sh, which keeps
+		# the editor plugin's telemetry off; a bare editor would send usage data.
+		if [ -e "$GODOTGO_ROOT/$proj/addons/godot_ai" ] || grep -q 'addons/godot_ai/plugin.cfg' "$GODOTGO_ROOT/$proj/project.godot" 2>/dev/null; then
+			[ $# -eq 0 ] || die "$proj is wired for Godot AI; extra editor arguments are not supported (tools/godot_ai.sh edit $proj)"
+			on_host "$GODOTGO_ROOT/tools/godot_ai.sh" edit "$proj"
+		else
+			on_host env GODOT_AI_DISABLE_TELEMETRY=1 "$GODOTGO_ROOT/tools/godot.sh" --editor --path "$GODOTGO_ROOT/$proj" "$@"
+		fi
 		;;
 	*)
-		rows | cut -f1 | grep -qx "$sub" || { usage; exit 2; }
+		case "$sub" in -*) godotgo_reject_option "$sub" ;; esac
+		rows | cut -f1 | grep -qx "$sub" || godotgo_usage_error "unknown tool '$sub' (see --help)"
 		l="$(launcher "$sub")"
 		on_host "$l" "$@"
 		;;

@@ -138,7 +138,7 @@ expect_no_file() {
 }
 
 # --- -h/--help: usage on stdout, exit 0, nothing started --------------------
-for tool in check claude docker export godot_ai install_godot install_godot_ai mm new_game run smoke test verify; do
+for tool in check claude docker export godot_ai install_godot install_godot_ai install_studio mm new_game run smoke studio test verify; do
 	header="$(sed -n '2s/^# \{0,1\}//p' "$ws/tools/$tool.sh")"
 	for flag in -h --help; do
 		run "$tool" "$flag"
@@ -171,7 +171,7 @@ expect_not_in out "Usage:"
 expect_call "godot --path games/leap --help"
 
 # --- unknown options: exit 2 with the reason and usage, before any work ------
-for tool in verify check test smoke run export install_godot install_godot_ai; do
+for tool in verify check test smoke run export install_godot install_godot_ai install_studio studio; do
 	run "$tool" --bogus
 	expect_rc 2
 	expect_in err "unknown option '--bogus'"
@@ -192,6 +192,46 @@ run test leap -v
 expect_rc 2
 expect_nothing_ran
 expect_no_file "$ws/.godot-bin"
+
+# --- studio.sh: subcommand help and unknown arguments never do real work -----
+export XDG_DATA_HOME="$scratch/xdg"
+cat >"$ws/tools/studio-tools.tsv" <<'TSV'
+pixelorama	1	appimage	Pixel editor	MIT	0	http://x	x
+TSV
+for sub in desktop doctor addon; do
+	run studio "$sub" --help
+	expect_rc 0
+	expect_in out "Usage:"
+	expect_nothing_ran
+	run studio "$sub" --bogus
+	expect_rc 2
+	expect_in err "unknown option '--bogus'"
+done
+run studio desktop extra
+expect_rc 2
+run studio doctor extra
+expect_rc 2
+run studio addon yati
+expect_rc 2
+run studio godot --bogus
+expect_rc 2
+expect_no_file "$XDG_DATA_HOME"
+# An unwired project opens in the pinned editor with telemetry off; a wired one
+# goes through godot_ai.sh, never a bare editor.
+# Inside a Flatpak sandbox studio.sh hands the launch to the host, out of reach
+# of the stand-ins, so these two run only on a plain shell.
+if [ ! -f /.flatpak-info ]; then
+	run studio godot leap
+	expect_rc 1
+	expect_call "godot --editor --path"
+	mkdir -p "$ws/games/leap/addons/godot_ai"
+	run studio godot leap
+	expect_rc 1
+	expect_in err "godot-ai is not installed"
+	expect_nothing_ran
+	rmdir "$ws/games/leap/addons/godot_ai"
+fi
+unset XDG_DATA_HOME
 
 # --- an option missing its value: exit 2 at once, not an endless loop ---------
 for flag in --title --desc --template; do
