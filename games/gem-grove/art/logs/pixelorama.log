@@ -1,0 +1,38 @@
+ERROR: Signal 'keyframe_set' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.
+   at: connect (core/object/object.cpp:1562)
+ERROR: Signal 'keyframe_unset' is already connected to given callable 'Panel(AnimationTimeline.gd)::_on_layer_keyframe_changed' in that object.
+   at: connect (core/object/object.cpp:1562)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'focus_entered', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'tree_exited', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'focus_entered', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'tree_exited', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Signal 'focus_entered' is already connected to given callable '' in that object.
+   at: connect (core/object/object.cpp:1562)
+ERROR: Signal 'tree_exited' is already connected to given callable '' in that object.
+   at: connect (core/object/object.cpp:1562)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'focus_entered', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'tree_exited', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'focus_entered', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'tree_exited', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'focus_entered', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Attempt to disconnect a nonexistent connection from 'root:<Window#27883734550>'. Signal: 'tree_exited', callable: ''.
+   at: _disconnect (core/object/object.cpp:1644)
+ERROR: Texture with GL ID of 109: leaked 4980 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Parameter "RenderingServer::get_singleton()" is null.
+   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)
+Godot Engine v4.7.1.stable.official.a13da4feb - https://godotengine.org
+OpenGL API 4.6 (Core Profile) Mesa 26.1.2 (git-18b3910ac0) - Compatibility - Using Device: AMD - AMD Radeon RX 9070 XT (radeonsi, gfx1201, ACO, DRM 3.65, 7.2.7-valve2-2-neptune-72-g31504582a073)
+
+Pixelorama v1.2.4-stable - SteamOS holo on Wayland - X11 display driver, Single-window, 1 monitor - is not sandboxed - AMD Ryzen 9 9950X3D2 16-Core Processor (32 threads) - 59.84 GiB memory - PulseAudio
+Time Pixelorama took to open: 950ms
+ERROR: 1 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
