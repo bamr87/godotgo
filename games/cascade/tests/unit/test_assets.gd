@@ -1,131 +1,149 @@
 extends GodotGoTest
-## Import pipeline and project wiring: the generated tiles and sounds, the level
-## text files, resource UIDs, the input map and the display settings the board
-## layout assumes.
+## The project is wired the way the workspace expects: the session autoload,
+## generated art for everything a cell can hold, every sound the game plays,
+## and every action reachable from a keyboard and from a gamepad.
 
-const MAIN_SCENE := preload("res://scenes/main.tscn")
-
-
-func before_each() -> void:
-	Game.reset()
-
-
-func after_each() -> void:
-	Game.reset()
-
-
-func test_generated_tiles_import_as_square_sprites() -> void:
-	for symbol in LevelBuilder.COLOUR_SYMBOLS:
-		var texture := load("res://assets/textures/tile_%s.png" % symbol) as Texture2D
-		assert_not_null(texture, symbol)
-		assert_eq(texture.get_size(), Vector2(16, 16), symbol)
-
-
-func test_generated_audio_imports_as_wav_streams() -> void:
-	for sound in ["pop", "fall", "clear"]:
-		var stream := load("res://assets/audio/%s.wav" % sound)
-		assert_is(stream, AudioStreamWAV, sound)
-		assert_true(stream.get_length() > 0.0, "%s has audible length" % sound)
-
-
-func test_the_main_scene_has_a_tile_for_every_colour() -> void:
-	var level := add_scene(MAIN_SCENE) as Level
-	await tree.process_frame
-	var view := level.board_view
-	assert_eq(
-		view.colour_textures.size(),
-		LevelBuilder.COLOUR_SYMBOLS.length(),
-		"one texture per symbol the level files may use"
-	)
-	for colour in view.colour_textures.size():
-		assert_not_null(view.texture_for(colour), "colour %d" % colour)
-	assert_true(view.cell_size >= 8)
-	level.silence()
-	await free_node(level)
-
-
-func test_the_tile_pool_is_wired_and_uncapped() -> void:
-	var level := add_scene(MAIN_SCENE) as Level
-	await tree.process_frame
-	var pool := level.board_view.pool
-	assert_not_null(pool.scene, "the pool has a tile scene to instance")
-	assert_eq(pool.max_size, 0, "a cap here would leave real tiles undrawn")
-	assert_true(pool.initial_size > 0, "and the first board does not allocate")
-	level.silence()
-	await free_node(level)
+const TEXTURE_DIR := "res://assets/textures"
+const AUDIO_DIR := "res://assets/audio"
+const ACTIONS: Array[StringName] = [
+	&"pop",
+	&"move_up",
+	&"move_down",
+	&"move_left",
+	&"move_right",
+	&"restart",
+	&"next_level",
+	&"hint",
+	&"raise",
+	&"pause",
+]
+const SOUNDS: Array[String] = [
+	"pop",
+	"pop_big",
+	"chain",
+	"bomb",
+	"line",
+	"prism",
+	"stone",
+	"ice",
+	"special",
+	"fall",
+	"move",
+	"select",
+	"deny",
+	"target",
+	"star_1",
+	"star_2",
+	"star_3",
+	"win",
+	"lose",
+	"row",
+	"warn",
+	"freeze",
+	"clear",
+]
 
 
-func test_the_pool_prewarms_for_the_largest_shipped_board() -> void:
-	var largest := 0
-	for number in range(1, LevelBuilder.level_count() + 1):
-		largest = maxi(largest, LevelBuilder.load_level(number).remaining())
-	var level := add_scene(MAIN_SCENE) as Level
-	await tree.process_frame
-	assert_true(
-		level.board_view.pool.initial_size >= largest,
-		"the pool is prewarmed for %d tiles" % largest
-	)
-	level.silence()
-	await free_node(level)
+func test_game_is_registered_as_the_session_autoload() -> void:
+	assert_eq(ProjectSettings.get_setting("autoload/Game", ""), "*res://scripts/game.gd")
+	assert_is(Game, Session)
 
 
-func test_level_files_ship_as_readable_text() -> void:
-	for number in range(1, LevelBuilder.level_count() + 1):
-		if LevelBuilder.is_generated(number):
-			continue
-		var path := LevelBuilder.level_path(number)
-		var text := FileAccess.get_file_as_string(path)
-		assert_false(text.is_empty(), path)
-		assert_true(text.contains(LevelBuilder.COLOUR_SYMBOLS[0]), "%s has tiles" % path)
+func test_the_main_scene_is_the_level() -> void:
+	var path := str(ProjectSettings.get_setting("application/run/main_scene", ""))
+	assert_eq(path, "res://scenes/main.tscn")
+	var scene := load(path) as PackedScene
+	assert_not_null(scene)
+	var level := scene.instantiate()
+	assert_is(level, Level)
+	level.free()
 
 
-func test_scenes_carry_uids() -> void:
-	for path in ["res://scenes/main.tscn", "res://scenes/ui/hud.tscn", "res://scenes/tile.tscn"]:
-		var id := ResourceLoader.get_resource_uid(path)
-		assert_ne(id, ResourceUID.INVALID_ID, "%s has a registered uid" % path)
-		assert_eq(ResourceUID.get_id_path(id), path)
+func test_tiles_are_generated_at_one_size_so_they_scale_by_whole_numbers() -> void:
+	for letter: String in ["a", "b", "c", "d", "e"]:
+		for kind: String in ["tile", "bomb", "line", "ice"]:
+			var texture := load("%s/%s_%s.png" % [TEXTURE_DIR, kind, letter]) as Texture2D
+			assert_not_null(texture, "%s_%s" % [kind, letter])
+			assert_eq(texture.get_size(), Vector2(20, 20), "%s_%s" % [kind, letter])
+	for single: String in ["stone", "prism"]:
+		var texture := load("%s/%s.png" % [TEXTURE_DIR, single]) as Texture2D
+		assert_eq(texture.get_size(), Vector2(20, 20), single)
 
 
-func test_project_settings_declare_the_game_wiring() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/main.tscn")
-	assert_eq(ProjectSettings.get_setting("autoload/Game"), "*res://scripts/game.gd")
-	assert_eq(ProjectSettings.get_setting("application/config/name"), "Cascade")
-	assert_true(is_instance_valid(Game), "the autoload is instantiated")
+func test_the_five_colours_differ_in_shape_not_only_in_hue() -> void:
+	# Reduce each tile to which pixels are lit by its glyph: the pattern of
+	# pixels brighter than the tile's own face. No two colours may share it.
+	var shapes: Array[String] = []
+	for letter: String in ["a", "b", "c", "d", "e"]:
+		var image := (load("%s/tile_%s.png" % [TEXTURE_DIR, letter]) as Texture2D).get_image()
+		var face := image.get_pixel(4, 10).get_luminance()
+		var shape := ""
+		for y in range(4, 16):
+			for x in range(4, 16):
+				shape += "1" if image.get_pixel(x, y).get_luminance() > face + 0.15 else "0"
+		assert_true(shape.contains("1"), "tile_%s has no glyph" % letter)
+		assert_false(shapes.has(shape), "tile_%s repeats another tile's shape" % letter)
+		shapes.append(shape)
 
 
-func test_every_input_action_the_level_uses_exists() -> void:
-	for action in ["pop", "restart", "next_level"]:
-		assert_true(InputMap.has_action(action), action)
-	for action: StringName in Level.CURSOR_ACTIONS:
-		assert_true(InputMap.has_action(action), "%s is bound" % action)
+func test_the_interface_art_exists() -> void:
+	for file: String in ["cursor", "star_full", "star_empty", "lock", "backdrop"]:
+		assert_not_null(load("%s/%s.png" % [TEXTURE_DIR, file]), file)
+	assert_eq((load("%s/backdrop.png" % TEXTURE_DIR) as Texture2D).get_size(), Vector2(240, 135))
 
 
-func test_the_cursor_is_bound_to_both_wasd_and_the_arrow_keys() -> void:
-	var codes: Array[int] = []
-	for event in InputMap.action_get_events(&"move_up"):
-		if event is InputEventKey:
-			codes.append((event as InputEventKey).physical_keycode)
-	assert_true(codes.has(KEY_W), "W")
-	assert_true(codes.has(KEY_UP), "up arrow")
+func test_every_sound_the_game_plays_is_generated() -> void:
+	for sound: String in SOUNDS:
+		var stream := load("%s/%s.wav" % [AUDIO_DIR, sound]) as AudioStream
+		assert_not_null(stream, sound)
+		assert_true(stream.get_length() > 0.0 and stream.get_length() < 1.5, sound)
 
 
-func test_popping_is_bound_to_the_mouse_and_to_a_key() -> void:
+func test_the_chain_is_one_sound_played_at_a_climbing_pitch_not_a_file_per_link() -> void:
+	var dir := DirAccess.open(AUDIO_DIR)
+	for file: String in dir.get_files():
+		assert_false(file.begins_with("chain_"), "%s: the chain note is a single file" % file)
+	assert_true(FileAccess.file_exists("%s/chain.wav" % AUDIO_DIR))
+
+
+func test_every_action_is_bound_to_a_key_and_to_a_gamepad() -> void:
+	for action: StringName in ACTIONS:
+		assert_true(InputMap.has_action(action), "no %s action" % action)
+		var keyboard := false
+		var gamepad := false
+		for event: InputEvent in InputMap.action_get_events(action):
+			keyboard = keyboard or event is InputEventKey
+			gamepad = gamepad or event is InputEventJoypadButton or event is InputEventJoypadMotion
+		assert_true(keyboard, "%s has no key" % action)
+		assert_true(gamepad, "%s has no gamepad binding" % action)
+
+
+func test_pop_also_answers_to_the_mouse() -> void:
 	var mouse := false
-	var keyboard := false
-	for event in InputMap.action_get_events(&"pop"):
-		mouse = mouse or event is InputEventMouseButton
-		keyboard = keyboard or event is InputEventKey
-	assert_true(mouse, "clicking a group is the point")
-	assert_true(keyboard, "and a key so the game is playable without one")
+	for event: InputEvent in InputMap.action_get_events(&"pop"):
+		if event is InputEventMouseButton:
+			mouse = (event as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT
+	assert_true(mouse)
 
 
-func test_the_viewport_is_the_size_the_board_layout_assumes() -> void:
+func test_the_cursor_moves_from_the_stick_and_the_d_pad() -> void:
+	for action: StringName in [&"move_up", &"move_down", &"move_left", &"move_right"]:
+		var stick := false
+		var pad := false
+		for event: InputEvent in InputMap.action_get_events(action):
+			stick = stick or event is InputEventJoypadMotion
+			pad = pad or event is InputEventJoypadButton
+		assert_true(stick and pad, String(action))
+
+
+func test_the_viewport_is_the_size_the_layout_assumes() -> void:
 	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_width")), 960)
 	assert_eq(int(ProjectSettings.get_setting("display/window/size/viewport_height")), 540)
-	assert_eq(
-		int(
-			ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter")
-		),
-		0,
-		"nearest-neighbour, so 16 px tiles stay crisp when scaled up"
+	assert_eq(Level.BOARD_AREA.end.x, 960.0)
+
+
+func test_textures_are_drawn_with_hard_pixel_edges() -> void:
+	var filter := int(
+		ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter")
 	)
+	assert_eq(filter, 0, "nearest: the tiles are pixel art")

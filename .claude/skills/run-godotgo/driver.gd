@@ -13,14 +13,22 @@ extends SceneTree
 ##   --out=/abs/dir            where screenshots land (default: /tmp/godotgo-shots)
 ##   --steps=a,b,c             the script to perform (default: wait:90,shot:boot)
 ##   --settle=N                frames to wait before the first step (default: 30)
+##   --free-mouse              never let the game keep the pointer captured
 ##
 ## Steps, comma separated, performed in order:
 ##
 ##   wait:N            advance N frames
 ##   press:ACTION:N    hold an input action for N frames, then release it
 ##   tap:ACTION        press and release across a single frame
+##   mouse:X:Y         move the pointer to X,Y in viewport pixels
+##   click:X:Y         move there, then press and release the left button
 ##   shot:NAME         write NAME.png
 ##   state             print one JSON line of the session state
+##
+## `state` reports the framework session, plus whatever the game's `Game`
+## autoload returns from an optional `debug_state() -> Dictionary`, so a game
+## can expose its own vocabulary (lives, wave, level) without the driver
+## knowing any of it.
 ##
 ## Normally you do not invoke this directly: drive.sh next to it wraps the
 ## container, Xvfb and the software-Vulkan environment. Directly, from the
@@ -42,6 +50,7 @@ var _steps: PackedStringArray = []
 var _settle := 30
 var _status := 0
 var _shots := 0
+var _free_mouse := false
 
 
 func _initialize() -> void:
@@ -55,6 +64,8 @@ func _initialize() -> void:
 			_steps = arg.trim_prefix("--steps=").split(",", false)
 		elif arg.begins_with("--settle="):
 			_settle = maxi(0, int(arg.trim_prefix("--settle=")))
+		elif arg == "--free-mouse":
+			_free_mouse = true
 		else:
 			_fail("unknown argument %s" % arg)
 			return
@@ -73,7 +84,13 @@ func _initialize() -> void:
 	if packed == null:
 		_fail("cannot load scene %s" % scene_path)
 		return
-	root.add_child(packed.instantiate())
+	# Made the tree's current scene, as it would be in a normal launch. A game
+	# restarts with reload_current_scene(), and with no current scene that does
+	# nothing: the session was reset, nothing was reloaded, and every step after
+	# a restart drove a dead game.
+	var scene := packed.instantiate()
+	root.add_child(scene)
+	current_scene = scene
 	print("[driver] scene=%s out=%s steps=%d" % [scene_path, _out_dir, _steps.size()])
 	_drive()
 
@@ -118,6 +135,18 @@ func _drive() -> void:
 				await _frames(1)
 				_send(parts[1], false)
 				await _frames(1)
+			"mouse", "click":
+				if parts.size() != 3 or not parts[1].is_valid_float() or not parts[2].is_valid_float():
+					_fail("%s needs X and Y in viewport pixels: %s" % [parts[0], step])
+					break
+				var at := Vector2(float(parts[1]), float(parts[2]))
+				_move_pointer(at)
+				await _frames(1)
+				if parts[0] == "click":
+					_send_button(at, true)
+					await _frames(1)
+					_send_button(at, false)
+					await _frames(1)
 			"shot":
 				if parts.size() != 2:
 					_fail("shot needs a name: %s" % step)
@@ -157,6 +186,38 @@ func _send(action: String, pressed: bool) -> void:
 		Input.action_release(action)
 
 
+## Moves the pointer by sending the event a real mouse would. A game that
+## follows the pointer from InputEventMouseMotion, and every Control, sees it.
+## A game that polls get_global_mouse_position() instead only sees it where the
+## display server lets a program move the cursor: X11 and Xvfb do, Wayland does
+## not, so the warp is attempted and its failure is not an error.
+func _move_pointer(at: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = _to_window(at)
+	motion.global_position = motion.position
+	Input.parse_input_event(motion)
+	root.warp_mouse(at)
+
+
+func _send_button(at: Vector2, pressed: bool) -> void:
+	var button := InputEventMouseButton.new()
+	button.button_index = MOUSE_BUTTON_LEFT
+	button.pressed = pressed
+	button.button_mask = MOUSE_BUTTON_MASK_LEFT if pressed else 0
+	button.position = _to_window(at)
+	button.global_position = button.position
+	Input.parse_input_event(button)
+
+
+## An injected event is read as window pixels and then mapped into the viewport
+## by the stretch transform, so a step written in viewport pixels has to be
+## mapped the other way first. With a window the size of the viewport this is
+## the identity; in a headless run, where the window is 64 pixels square, it is
+## the difference between clicking the board and clicking nothing.
+func _to_window(at: Vector2) -> Vector2:
+	return root.get_final_transform() * at
+
+
 ## Counts PHYSICS frames, not rendered ones. Gameplay lives in _physics_process,
 ## which Godot ticks at a fixed 60 Hz, so 60 here is one second of game time no
 ## matter how fast the renderer is going. Counting rendered frames instead makes
@@ -166,6 +227,11 @@ func _send(action: String, pressed: bool) -> void:
 func _frames(count: int) -> void:
 	for _i in maxi(count, 0):
 		await physics_frame
+		# On a real desktop a first-person game capturing the pointer captures
+		# the pointer of whoever is sitting at the machine. Hand it straight
+		# back; nothing here sends relative mouse motion anyway.
+		if _free_mouse and Input.mouse_mode != Input.MOUSE_MODE_VISIBLE:
+			Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
 
 ## Writes the root viewport to a PNG. The await is the whole trick: the viewport
@@ -200,6 +266,10 @@ func _report_state() -> void:
 		"time_left": snappedf(game.time_left, 0.1),
 		"elapsed": snappedf(game.elapsed, 0.1),
 	}
+	if game.has_method(&"debug_state"):
+		var extra: Variant = game.call(&"debug_state")
+		if extra is Dictionary:
+			state.merge(extra as Dictionary, true)
 	print("[driver] state %s" % JSON.stringify(state))
 
 

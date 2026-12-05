@@ -1,0 +1,11 @@
+title: Two Keys
+par: 52
+solution: DLDDLUUDDRRUULURRRRRURDLLLLLULLDDULDDRRRRRRDRUUUDDRU
+
+###########
+#....#..*.#
+#.x.@X...*#
+#$...#...y#
+#.$.$Y....#
+#....#....#
+###########

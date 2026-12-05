@@ -1,0 +1,10 @@
+title: Colour Code
+par: 25
+solution: UULULDLDRRRRRDRUULLLLLDLU
+
+#########
+#A..#..B#
+#.b...a.#
+#.......#
+#...@...#
+#########

@@ -1,0 +1,10 @@
+title: Mind the Gap
+par: 16
+solution: URDRRUULDLDRRRRR
+
+##########
+#....#####
+#.$..#####
+#@.$.o..*#
+#....#####
+##########

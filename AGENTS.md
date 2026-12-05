@@ -60,11 +60,11 @@ Optional lint and format: `python3 -m venv .venv && .venv/bin/pip install "gdtoo
 | Path | What it is |
 | --- | --- |
 | `framework/` | The shared addon (`addons/godotgo`) plus its own test suite |
-| `games/orb-run/` | 3D first-person collect-and-escape |
-| `games/leap/` | 2D platformer, levels authored as ASCII text |
-| `games/swarm/` | 2D arena shooter: pooled bullets, state-machine enemies, seeded waves |
-| `games/shift/` | Grid puzzle: pure-logic core, undo, saved progress, no physics |
-| `games/cascade/` | Collapse puzzle: pooled tile views, a board state machine, levels from ASCII or a seed |
+| `games/orb-run/` | 3D first-person gauntlet in two acts: five text-authored sectors, a gated exit, then an escape from a rising hazard |
+| `games/leap/` | 2D precision platformer: six ASCII levels proven finishable, wall jump, air dash, hearts and checkpoints |
+| `games/swarm/` | 2D wave-survival roguelite: pooled bullets and shards, state-machine enemies and bosses, seeded waves and upgrade drafts |
+| `games/shift/` | Push-puzzle campaign: pure-logic core, six mechanics, a solver for par and hints, saved progress, no physics |
+| `games/cascade/` | Collapse puzzler: chaining special tiles, Journey levels and an endless Surge mode, pooled tile views, a board state machine |
 | `games/shellkeep/` | 3D dungeon crawl that teaches the command line: a shell and filesystem as pure logic, rooms drawn from data, a port kit in `port/` |
 | `templates/blank/` | What `tools/new_game.sh` copies to start a new game |
 | `tools/` | The project-aware scripts above ([tools/README.md](tools/README.md)) |
@@ -103,10 +103,13 @@ What each sample game proves about the framework is in [docs/verification.md](do
 - `Could not find base class` or `Identifier not declared` for a framework class means that project has not been imported since the addon changed: run `tools/godot.sh --headless --path <project> --import` once, then re-check.
 - `tools/smoke.sh` waits for the `[godotgo] session start` line that `Session.start()` prints; don't remove it. It filters Godot's dummy-renderer `RID allocations ... were leaked at exit` message and nothing else.
 - Tests run headless: anything the dummy DisplayServer cannot do, such as mouse capture, must `skip(reason)` when `is_headless()`.
+- A test that plays more than a few seconds calls `fast_forward(n)`: physics frames are tied to the wall clock, and it raises the tick rate with the time scale so each step is unchanged and there are simply more of them. `Engine.time_scale` alone lengthens each step and lets fast things tunnel.
+- A game that opens on a title or a level select still starts its session at boot, because the smoke stage waits for the session line: `Game.start()`, then `Game.pause()` behind the menu and `Game.resume()` on the first input.
+- **Play sound effects through the framework's `SoundBank`, not a bare `AudioStreamPlayer`.** Godot reports any sound still playing when a headless run quits as leaked objects, and `tools/smoke.sh` fails on that warning. A bank counts every sound and starts none when there is no display, so a game may make noise in its first second and still pass.
 
 ## Framework and game code
 
-The framework's classes are `Session` (the round lifecycle; each game registers a subclass as the autoload **`Game`** and adds only its own vocabulary), `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `MaterialMakerLoader`, `DebugOverlay` and the `GodotGoTest` runner. Why each exists is [docs/framework.md](docs/framework.md); every member is in the generated [docs/reference/framework-api.md](docs/reference/framework-api.md); the `framework` skill is the quick summary. How a game is shaped is [docs/authoring-games.md](docs/authoring-games.md).
+The framework's classes are `Session` (the round lifecycle; each game registers a subclass as the autoload **`Game`** and adds only its own vocabulary), `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `Shake`, `SoundBank`, `Fx`, `MaterialMakerLoader`, `DebugOverlay` and the `GodotGoTest` runner. Why each exists is [docs/framework.md](docs/framework.md); every member is in the generated [docs/reference/framework-api.md](docs/reference/framework-api.md); the `framework` skill is the quick summary. How a game is shaped is [docs/authoring-games.md](docs/authoring-games.md).
 
 - **Where code belongs:** in the framework if two games would otherwise write it and it can be tested without a scene; in the game otherwise. Changing the framework means updating `framework/tests/unit/` in the same edit, and `tools/verify.sh framework` is the gate. Do not weaken the framework to suit one game.
 - **Doc comments are the API reference.** Public framework members carry `##` doc comments; after changing one, run `python3 tools/gen_framework_api.py` and commit the result.

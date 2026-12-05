@@ -1,0 +1,11 @@
+title: Grand Shift
+par: 56
+solution: DRURRDDLLURRRRULDUULURRRRRURDULLDRUULLLDRRUURRRDRUUDDLUR
+
+#############
+#@...#~~~~.A#
+#.$.aX~~~~o.#
+#....#~~~~.B#
+#.$bx#1.....#
+#..1.########
+#############

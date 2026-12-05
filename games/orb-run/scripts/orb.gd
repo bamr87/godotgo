@@ -7,7 +7,7 @@ extends Area3D
 ## Physics: layer 3 (pickups), mask 2 (player). Group "orbs" lets tools and
 ## editor scripts find every orb with [method SceneTree.get_nodes_in_group].
 ## Only the Mesh child is animated, so the Area3D transform stays wherever the
-## scene (or a spawner) put it.
+## sector builder put it.
 
 ## Emitted once, when this orb is collected.
 signal collected(orb: Orb)
@@ -25,6 +25,7 @@ var _collected := false
 @onready var _mesh: MeshInstance3D = $Mesh
 @onready var _shape: CollisionShape3D = $CollisionShape3D
 @onready var _particles: GPUParticles3D = $Particles
+@onready var _light: OmniLight3D = $Light
 
 
 func _ready() -> void:
@@ -52,6 +53,7 @@ func collect() -> void:
 	_collected = true
 	_shape.set_deferred(&"disabled", true)
 	_mesh.visible = false
+	_light.visible = false
 	_particles.restart()
 	collected.emit(self)
 	await get_tree().create_timer(_particles.lifetime).timeout

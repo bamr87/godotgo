@@ -1,0 +1,11 @@
+title: Tailgate
+par: 37
+solution: UURDLDDRLURRRRRURDLLLDDLULURRRRDRULUR
+
+###########
+#....#....#
+#.$..#..*.#
+#@..xX....#
+#.$x.#..*.#
+#....#....#
+###########

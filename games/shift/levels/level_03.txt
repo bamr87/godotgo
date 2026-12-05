@@ -1,0 +1,11 @@
+title: Stockroom
+par: 27
+solution: LLLDDRRLLDDRRURULUULLDLDRRR
+
+ ######
+##...@#
+#..#.*#
+#$.$.*#
+#*.#$.#
+##....#
+ ######

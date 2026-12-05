@@ -1,0 +1,6 @@
+aabbbcca
+aabbbcca
+cccaabba
+cccaabbb
+bbaaaccb
+bbaaaccc

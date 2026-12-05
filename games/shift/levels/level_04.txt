@@ -1,0 +1,11 @@
+title: Night Shift
+par: 43
+solution: DDDDLLURUUDDDRURRDRRULDLUURURULDLLLULDDDLDR
+
+#########
+#*.@#*..#
+#.$...$.#
+##.*#..##
+#.$...$.#
+#..*#...#
+#########

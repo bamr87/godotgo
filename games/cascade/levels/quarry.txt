@@ -1,0 +1,7 @@
+aabb#ccaa
+aabb#ccaa
+##cc#bb##
+bbccaabbc
+bbccaabbc
+#aabbcc#c
+caabbccac

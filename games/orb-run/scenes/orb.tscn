@@ -5,23 +5,23 @@
 [ext_resource type="Material" path="res://materials/orb/orb_material.tres" id="3_material"]
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_orb"]
-radius = 0.6
+radius = 0.75
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_burst"]
 direction = Vector3(0, 1, 0)
 spread = 180.0
-initial_velocity_min = 2.0
-initial_velocity_max = 4.0
-gravity = Vector3(0, -4, 0)
+initial_velocity_min = 2.5
+initial_velocity_max = 5.5
+gravity = Vector3(0, -5, 0)
 scale_min = 0.5
-scale_max = 1.0
+scale_max = 1.2
 color = Color(0.25, 0.85, 1, 1)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_spark"]
 vertex_color_use_as_albedo = true
 emission_enabled = true
 emission = Color(0.25, 0.85, 1, 1)
-emission_energy_multiplier = 1.5
+emission_energy_multiplier = 2.5
 
 [sub_resource type="SphereMesh" id="SphereMesh_spark"]
 material = SubResource("StandardMaterial3D_spark")
@@ -40,10 +40,15 @@ shape = SubResource("SphereShape3D_orb")
 mesh = ExtResource("2_mesh")
 material_override = ExtResource("3_material")
 
+[node name="Light" type="OmniLight3D" parent="."]
+light_color = Color(0.25, 0.85, 1, 1)
+light_energy = 1.6
+omni_range = 5.0
+
 [node name="Particles" type="GPUParticles3D" parent="."]
 emitting = false
-amount = 24
-lifetime = 0.6
+amount = 36
+lifetime = 0.7
 one_shot = true
 explosiveness = 1.0
 process_material = SubResource("ParticleProcessMaterial_burst")

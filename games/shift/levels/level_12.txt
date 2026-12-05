@@ -1,0 +1,11 @@
+title: Cold Bridge
+par: 40
+solution: LLDDRRUULDLDRRRRRURDDULLLDDLULURRRRRDRUU
+
+############
+#..@~~~~o.*#
+#.$.~~~~#..#
+#..$~~~~o..#
+#.$.~~~~#..#
+#...~~~~#.*#
+############
