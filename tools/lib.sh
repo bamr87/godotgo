@@ -51,7 +51,7 @@ EOF
 			*) echo "  $p/project.godot config/features is $got, expected $want" >&2; bad=1 ;;
 		esac
 	done <<EOF
-$(godotgo_projects; [ -f "$GODOTGO_ROOT/templates/blank/project.godot" ] && echo "templates/blank")
+$(godotgo_projects; for t in "$GODOTGO_ROOT"/templates/*/project.godot; do [ -f "$t" ] && basename "$(dirname "$t")" | sed "s|^|templates/|"; done)
 EOF
 	# The Godot AI addon is optional and gitignored, so its absence is fine; an
 	# installed copy at the wrong version is not, because the MCP bridge pins the
