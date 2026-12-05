@@ -41,15 +41,16 @@ var data := SaveSystem.fetch("progress", {"level": 1, "best": 0})
 
 - `const DIR := "user://saves"`
 - `const VERSION := 1` — Bumped when the envelope format changes. Slots written by a newer version are refused rather than misread.
+- `const TEMP_SUFFIX := ".tmp"` — Suffix of the scratch file `store()` writes before renaming it over the slot.
 
 ### Methods
 
 - `static func path_for(slot: String) -> String` — Absolute `user://` path of a slot's file.
 - `static func sanitize(slot: String) -> String` — Lower-cases a slot name and strips anything that is not a safe filename character.
-- `static func store(slot: String, data: Dictionary) -> Error` — Writes `data` to a slot. Returns `OK` or the file error.
+- `static func store(slot: String, data: Dictionary) -> Error` — Writes `data` to a slot. Returns `OK` or the file error. The envelope is written to a sibling scratch file first and renamed over the slot only once it is complete, so a crash, kill or full disk mid-write leaves the previous save intact instead of a truncated one.
 - `static func fetch(slot: String, fallback: Dictionary = {}) -> Dictionary` — Reads a slot. Returns `fallback` when the slot is missing, unreadable, malformed, or written by a newer `VERSION`.
 - `static func has_slot(slot: String) -> bool`
-- `static func erase(slot: String) -> Error` — Deletes a slot. Returns `OK` when the slot is gone afterwards.
+- `static func erase(slot: String) -> Error` — Deletes a slot, and any scratch file an interrupted `store()` left behind. Returns `OK` when the slot is gone afterwards.
 - `static func slots() -> PackedStringArray` — Slot names currently on disk, sorted.
 
 ## Session

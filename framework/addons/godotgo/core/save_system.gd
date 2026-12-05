@@ -12,6 +12,8 @@ const DIR := "user://saves"
 ## Bumped when the envelope format changes. Slots written by a newer version are
 ## refused rather than misread.
 const VERSION := 1
+## Suffix of the scratch file [method store] writes before renaming it over the slot.
+const TEMP_SUFFIX := ".tmp"
 
 const _ALLOWED_SLOT_CHARS := "abcdefghijklmnopqrstuvwxyz0123456789-_"
 
@@ -30,11 +32,16 @@ static func sanitize(slot: String) -> String:
 
 
 ## Writes [param data] to a slot. Returns [constant OK] or the file error.
+## The envelope is written to a sibling scratch file first and renamed over the
+## slot only once it is complete, so a crash, kill or full disk mid-write leaves
+## the previous save intact instead of a truncated one.
 static func store(slot: String, data: Dictionary) -> Error:
 	var err := DirAccess.make_dir_recursive_absolute(DIR)
 	if err != OK and err != ERR_ALREADY_EXISTS:
 		return err
-	var file := FileAccess.open(path_for(slot), FileAccess.WRITE)
+	var path := path_for(slot)
+	var temp := path + TEMP_SUFFIX
+	var file := FileAccess.open(temp, FileAccess.WRITE)
 	if file == null:
 		return FileAccess.get_open_error()
 	var envelope := {
@@ -42,9 +49,19 @@ static func store(slot: String, data: Dictionary) -> Error:
 		"saved_at": int(Time.get_unix_time_from_system()),
 		"data": data,
 	}
-	file.store_string(JSON.stringify(envelope, "\t"))
+	var written := file.store_string(JSON.stringify(envelope, "\t"))
+	file.flush()
+	err = file.get_error()
 	file.close()
-	return OK
+	if not written or err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+		return err if err != OK else ERR_FILE_CANT_WRITE
+	err = DirAccess.rename_absolute(
+		ProjectSettings.globalize_path(temp), ProjectSettings.globalize_path(path)
+	)
+	if err != OK:
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(temp))
+	return err
 
 
 ## Reads a slot. Returns [param fallback] when the slot is missing, unreadable,
@@ -83,9 +100,12 @@ static func has_slot(slot: String) -> bool:
 	return FileAccess.file_exists(path_for(slot))
 
 
-## Deletes a slot. Returns [constant OK] when the slot is gone afterwards.
+## Deletes a slot, and any scratch file an interrupted [method store] left behind.
+## Returns [constant OK] when the slot is gone afterwards.
 static func erase(slot: String) -> Error:
 	var path := path_for(slot)
+	if FileAccess.file_exists(path + TEMP_SUFFIX):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path + TEMP_SUFFIX))
 	if not FileAccess.file_exists(path):
 		return OK
 	return DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
