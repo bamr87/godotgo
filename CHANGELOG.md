@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.0](https://github.com/bamr87/godotgo/compare/v0.3.0...v0.4.0) (2026-12-05)
+
+
+### Added
+
+* **framework:** Shake, SoundBank, Fx and a fast-forward for tests ([8f111d5](https://github.com/bamr87/godotgo/commit/8f111d58edc673bf1b452b10fe9b335ef1da78bb))
+* **shellkeep:** a 3D dungeon crawl that teaches the command line ([0df7945](https://github.com/bamr87/godotgo/commit/0df7945c34c343e2a845a4094bda887d60680a94))
+
+
+### Fixed
+
+* **framework:** make SaveSystem.store atomic so an interrupted save keeps the old one ([032ac04](https://github.com/bamr87/godotgo/commit/032ac0429dae7b847c6ca6240aef633dd263e38d))
+
 ## [0.3.0](https://github.com/bamr87/godotgo/compare/v0.2.0...v0.3.0) (2026-11-18)
 
 
