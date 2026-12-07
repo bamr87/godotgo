@@ -30,17 +30,31 @@ extends Node2D
 ## whichever [Camera2D] is current. With no camera they stay where they are and
 ## only [member ParallaxLayerSpec.autoscroll] moves them, which is enough for a
 ## drifting starfield behind a fixed arena.
+##
+## Leave this node and its ancestors at the world origin, neither scaled nor
+## rotated. [Parallax2D] places a layer relative to its parent, so a transform
+## here moves the drawn copies off the view the count was made for and can
+## leave a strip at its edge uncovered. An offset is safe only when an ancestor
+## at that same offset clips the layers to its own rect.
 
 ## The layers, farthest first; each one draws over the one before it. Changes
 ## made after the node is ready take effect at the next [method build].
 @export var layers: Array[ParallaxLayerSpec] = []
 ## The view every layer must cover, in pixels. Zero uses the viewport's visible
-## size, and keeps up with it if the window is resized.
-@export var view_size := Vector2.ZERO
+## size, and keeps up with it if the window is resized. A change takes effect
+## at once, in place.
+@export var view_size := Vector2.ZERO:
+	set(value):
+		view_size = value
+		_recount()
 ## The farthest the camera zooms out, as a [member Camera2D.zoom] value: 0.5
 ## shows twice as much of the world. Layers carry enough copies to cover that
-## view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01.
-@export_range(0.05, 1.0, 0.05) var min_zoom := 1.0
+## view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01. A
+## change takes effect at once, in place.
+@export_range(0.05, 1.0, 0.05) var min_zoom := 1.0:
+	set(value):
+		min_zoom = value
+		_recount()
 
 var _built: Array[Parallax2D] = []
 var _built_specs: Array[ParallaxLayerSpec] = []
@@ -197,11 +211,16 @@ func _size_fill(fill: ColorRect, spec: ParallaxLayerSpec) -> void:
 	fill.size = Vector2(tile.x, ceilf(cover_size().y / maxf(min_zoom, 0.01)))
 
 
-# The viewport changed size: recount the copies and stretch the fills in place
-# rather than rebuilding, so drifting layers keep their place.
+# The viewport changed size, which matters only while the layers cover it.
 func _refit() -> void:
 	if view_size.x > 0.0 and view_size.y > 0.0:
 		return
+	_recount()
+
+
+# Recounts the copies and stretches the fills in place rather than rebuilding,
+# so drifting layers keep their place. Does nothing before the first build.
+func _recount() -> void:
 	for index in _built.size():
 		var layer := _built[index]
 		if not is_instance_valid(layer):

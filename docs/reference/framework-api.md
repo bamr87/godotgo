@@ -398,11 +398,13 @@ add_child(parallax)   # the layers are built in _ready
 
 Put it in the world rather than under a `CanvasLayer`, so the camera reaches it, and ahead of the level in the tree, so it draws behind. The layers follow whichever `Camera2D` is current. With no camera they stay where they are and only `ParallaxLayerSpec.autoscroll` moves them, which is enough for a drifting starfield behind a fixed arena.
 
+Leave this node and its ancestors at the world origin, neither scaled nor rotated. `Parallax2D` places a layer relative to its parent, so a transform here moves the drawn copies off the view the count was made for and can leave a strip at its edge uncovered. An offset is safe only when an ancestor at that same offset clips the layers to its own rect.
+
 ### Properties
 
 - `@export var layers: Array[ParallaxLayerSpec] = []` — The layers, farthest first; each one draws over the one before it. Changes made after the node is ready take effect at the next `build()`.
-- `@export var view_size := Vector2.ZERO` — The view every layer must cover, in pixels. Zero uses the viewport's visible size, and keeps up with it if the window is resized.
-- `@export_range(0.05, 1.0, 0.05) var min_zoom := 1.0` — The farthest the camera zooms out, as a `Camera2D.zoom` value: 0.5 shows twice as much of the world. Layers carry enough copies to cover that view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01.
+- `@export var view_size := Vector2.ZERO` — The view every layer must cover, in pixels. Zero uses the viewport's visible size, and keeps up with it if the window is resized. A change takes effect at once, in place.
+- `@export_range(0.05, 1.0, 0.05) var min_zoom := 1.0` — The farthest the camera zooms out, as a `Camera2D.zoom` value: 0.5 shows twice as much of the world. Layers carry enough copies to cover that view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01. A change takes effect at once, in place.
 
 ### Methods
 

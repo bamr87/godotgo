@@ -205,6 +205,44 @@ func test_it_keeps_covering_a_viewport_that_grows() -> void:
 	assert_eq(parallax.built_layers()[0], layer, "refitted in place, not rebuilt")
 
 
+func test_changing_the_view_size_after_ready_refits_in_place() -> void:
+	var spec := _spec(Vector2i(16, 16))
+	spec.fill_below = Color.BLACK
+	var parallax := Parallax.new()
+	parallax.layers = [spec]
+	parallax.view_size = Vector2(64, 64)
+	_nodes.append(add_node(parallax))
+	var layer := parallax.built_layers()[0]
+	var fill := layer.get_node(^"Fill") as ColorRect
+	assert_eq(layer.repeat_times, 7)
+
+	parallax.view_size = Vector2(256, 128)
+	assert_eq(layer.repeat_times, 31, "recounted for the wider view")
+	assert_eq(fill.size.y, 128.0)
+	assert_eq(parallax.built_layers()[0], layer, "refitted in place, not rebuilt")
+
+	parallax.view_size = Vector2.ZERO
+	var viewport := parallax.get_viewport_rect().size
+	assert_eq(layer.repeat_times, Parallax.copies_needed(16.0, viewport.x), "back to the viewport")
+	assert_eq(fill.size.y, ceilf(viewport.y))
+
+
+func test_changing_the_min_zoom_after_ready_refits_in_place() -> void:
+	var spec := _spec(Vector2i(16, 16))
+	spec.fill_below = Color.BLACK
+	var parallax := Parallax.new()
+	parallax.layers = [spec]
+	parallax.view_size = Vector2(64, 64)
+	_nodes.append(add_node(parallax))
+	var layer := parallax.built_layers()[0]
+	assert_eq(layer.repeat_times, 7)
+
+	parallax.min_zoom = 0.5
+	assert_eq(layer.repeat_times, 11, "six tiles ahead at half zoom")
+	assert_eq((layer.get_node(^"Fill") as ColorRect).size.y, 128.0, "a view tall at half zoom")
+	assert_eq(parallax.built_layers()[0], layer, "refitted in place, not rebuilt")
+
+
 func test_a_far_layer_moves_less_than_a_near_one() -> void:
 	var far := _spec(Vector2i(8, 8), "Far")
 	far.scroll_scale = Vector2(0.25, 0.25)
