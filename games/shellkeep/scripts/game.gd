@@ -316,11 +316,22 @@ func _visited(path: String) -> bool:
 	return node != null and node.visited
 
 
+## The lines [param result] printed to the terminal, as a set. A command's own
+## output is only seen if it gets here: `grep Warden tome | wc -l` prints a
+## count, and `cat scroll > copy` prints nothing at all.
+func _screen(result: ShellResult) -> Dictionary:
+	var lines := {}
+	for line in result.out.split("\n", false):
+		lines[line] = true
+	return lines
+
+
 func _read_a_scroll(result: ShellResult) -> bool:
+	var screen := _screen(result)
 	for event in result.events:
 		var read: bool = event["code"] == 0 and event["cmd"] in ["cat", "head", "tail"]
 		# Reading means text came out: `head -n 0 scroll` reads nothing.
-		if not read or event.get("help", false) or String(event["out"]).is_empty():
+		if not read or event.get("help", false) or not _any_on(screen, String(event["out"])):
 			continue
 		for path: String in event.get("paths", []):
 			var node := vfs.lookup(path)
@@ -330,22 +341,37 @@ func _read_a_scroll(result: ShellResult) -> bool:
 
 
 func _grep_showed_the_word(result: ShellResult) -> bool:
+	if shell.sudo_password.is_empty():
+		return false
+	var screen := _screen(result)
 	for event in result.events:
-		var shown := String(event["out"])
-		if event["cmd"] == "grep" and not shell.sudo_password.is_empty():
-			if shown.contains(shell.sudo_password):
+		if event["cmd"] != "grep":
+			continue
+		for line in String(event["out"]).split("\n", false):
+			if line.contains(shell.sudo_password) and screen.has(line):
 				return true
 	return false
 
 
 func _find_showed_the_sigil(result: ShellResult) -> bool:
+	var screen := _screen(result)
 	for event in result.events:
 		if event["cmd"] != "find":
 			continue
 		for line in String(event["out"]).split("\n", false):
+			if not screen.has(line):
+				continue
 			var node := vfs.lookup(Vfs.normalize(line, event["cwd"]))
 			if node != null and node.kind() == "sigil":
 				return true
+	return false
+
+
+## True when any non-empty line of [param text] reached the [param screen].
+func _any_on(screen: Dictionary, text: String) -> bool:
+	for line in text.split("\n", false):
+		if screen.has(line):
+			return true
 	return false
 
 

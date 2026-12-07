@@ -377,3 +377,26 @@ func test_a_room_root_renames_is_still_the_same_room() -> void:
 	Game.run_line("cd /keep/tomb")
 	assert_true(Game.quests.is_done(&"unseal"), "it is the crypt by any name")
 	assert_true(Game.run_line("ps").out.contains("lich"), "and its Warden came with it")
+
+
+func test_text_piped_or_redirected_away_was_never_seen() -> void:
+	_play(["cat scroll | wc -l", "cat scroll > ~/copy", "head -n 2 scroll > /keep/notes"])
+	assert_false(Game.quests.is_done(&"read"), "a line count is not the scroll")
+	_play(["cd library", "grep Warden tome | wc -l", "grep -i warden tome > ~/found"])
+	assert_false(Game.quests.is_done(&"word"), "the word went into a file, not your eyes")
+	before_each()
+	_play_until("find . -name sigil")
+	assert_eq(Game.cwd(), "/keep/library/stacks")
+	_play(["find . -name sigil | wc -l", "find . > ~/everything"])
+	assert_false(Game.quests.is_done(&"seek"), "a count of one is not where it is")
+
+
+func test_text_that_reaches_the_screen_through_a_pipe_is_seen() -> void:
+	Game.run_line("cat scroll | sort")
+	assert_true(Game.quests.is_done(&"read"))
+	_play(["cd library", "grep Warden tome | head -n 5"])
+	assert_true(Game.quests.is_done(&"word"))
+	before_each()
+	_play_until("find . -name sigil")
+	Game.run_line("find . | grep sigil")
+	assert_true(Game.quests.is_done(&"seek"))
