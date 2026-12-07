@@ -14,7 +14,7 @@ tools/verify.sh swarm       # all three
 
 ## What it exercises
 
-Swarm exists to put four pieces of the framework under load at once:
+Swarm exists to put four pieces of the framework under load at once, with a fifth behind them:
 
 | Framework piece | Where it is used |
 | --- | --- |
@@ -22,6 +22,7 @@ Swarm exists to put four pieces of the framework under load at once:
 | `ObjectPool` | `scenes/main.tscn` `BulletPool` -- every shot is acquired, and released on a hit or at the arena edge. The pool's `max_size` is a hard ceiling on live bullets. |
 | `StateMachine` | `scripts/enemy.gd` -- `spawning`, `chase`, `attack`, `dead`, stepped from `_physics_process`. |
 | `Rng` | `scripts/wave_planner.gd` -- a wave is a pure function of the seed and the wave number, so a seed replays a run. |
+| `Parallax` | `scenes/main.tscn` `Floor/Parallax` -- two generated starfields that tile both ways and drift at different speeds with no camera at all, the near one faster, which is what reads as depth. The `Floor` clips its children, so the stars stop at the walls. |
 
 ## Layout
 

@@ -48,8 +48,8 @@ Each one exists to exercise a different part of the framework. [docs/verificatio
 | Game | Type | What it proves |
 | --- | --- | --- |
 | [orb-run](games/orb-run/) | 3D first-person | Character controller with coyote time, `Area3D` triggers, particles, a real Material Maker PBR pipeline |
-| [leap](games/leap/) | 2D platformer | ASCII level maps parsed into merged collision runs, a life budget, a moving platform |
-| [swarm](games/swarm/) | 2D arena shooter | Pooled bullets with a hard ceiling, state-machine enemies, waves composed from a seed so a run replays exactly |
+| [leap](games/leap/) | 2D platformer | ASCII level maps parsed into merged collision runs, a life budget, a moving platform, a four-layer parallax night that follows the camera |
+| [swarm](games/swarm/) | 2D arena shooter | Pooled bullets with a hard ceiling, state-machine enemies, waves composed from a seed so a run replays exactly, a drifting two-depth starfield with no camera at all |
 | [shift](games/shift/) | Grid puzzle | A pure-logic core with undo, deadlock detection and no physics node anywhere, plus saved per-level best scores |
 | [cascade](games/cascade/) | Collapse puzzle | Tile sprites from an uncapped pool, a state machine that sequences each pop and locks input while it plays, and levels that are either ASCII or a seed |
 | [shellkeep](games/shellkeep/) | 3D command-line dungeon crawl | A game that is mostly not a scene: a shell, a filesystem and the rules as plain logic the whole game can be played through from a test, a room drawn from data, and an engine-neutral export a port can be checked against |
@@ -63,6 +63,7 @@ Every game is the same shape: rules live in a `Session` subclass registered as t
 - **Session** owns the round: state machine, score, objective counter, countdown, and a signal for each.
 - **SaveSystem** stores versioned JSON slots and refuses files from a newer schema.
 - **ObjectPool**, **StateMachine**, **Rng**, **TextGrid** are the pieces games kept rewriting.
+- **Parallax** builds a layered scrolling background from data, each layer tiled without seams and repeated enough to cover the screen at the widest zoom.
 - **DebugOverlay** is an F3 diagnostics panel that builds its own UI.
 - **GodotGoTest** and a `SceneTree` test runner give headless tests with physics frames, signal recording and scene helpers, with no third-party dependency.
 

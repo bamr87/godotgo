@@ -171,6 +171,150 @@ def ring(size: int, color: Pixel, thickness: float = 2.5) -> Callable[[int, int]
     return shader
 
 
+# Parallax layers. Every one of these tiles: a shape that crosses the right edge
+# comes back in at the left (and, for a starfield, the bottom at the top), so the
+# copies a Parallax draws side by side meet without a seam.
+
+CLEAR: Pixel = (0, 0, 0, 0)
+
+
+def _wrap_distance(a: float, b: float, period: float) -> float:
+    """The shorter way from a to b on a loop `period` long."""
+    d = abs(a - b) % period
+    return min(d, period - d)
+
+
+def mountains(
+    width: int,
+    height: int,
+    body: Pixel,
+    snow: Pixel,
+    seed: int,
+    peaks: int = 9,
+    low: int = 30,
+    high: int = 80,
+) -> Callable[[int, int], Pixel]:
+    """A range of straight-sided peaks, each with its own steepness, solid down to
+    the bottom edge. Summits taller than two thirds of `high` carry a ragged cap
+    of `snow`."""
+    rng = random.Random(seed)
+    spec = [(rng.uniform(0, width), rng.uniform(low, high), rng.uniform(0.5, 1.05)) for _ in range(peaks)]
+    tops = []
+    caps = []
+    for x in range(width):
+        h = max(ph - slope * _wrap_distance(x, px, width) for px, ph, slope in spec)
+        tops.append(height - max(h, low * 0.5))
+        tallest = max(ph for px, ph, slope in spec if ph - slope * _wrap_distance(x, px, width) >= h - 0.5)
+        caps.append(4 + (x * 7 + seed) % 3 if tallest > high * 0.66 and h > tallest - 14 else 0)
+
+    def shader(x: int, y: int) -> Pixel:
+        top = tops[x]
+        if y < top:
+            return CLEAR
+        return snow if y < top + caps[x] else body
+
+    return shader
+
+
+def hills(
+    width: int,
+    height: int,
+    body: Pixel,
+    rim: Pixel,
+    seed: int,
+    base: float = 0.55,
+    swell: float = 0.3,
+    trees: int = 7,
+) -> Callable[[int, int], Pixel]:
+    """Rolling hills from a few sines with whole numbers of cycles across the
+    width, a one-pixel lit edge along the top, and a scatter of pine silhouettes
+    standing on the crest. `base` and `swell` are fractions of the height."""
+    rng = random.Random(seed)
+    waves = [(k, rng.uniform(0.5, 1.0) / k, rng.uniform(0, math.tau)) for k in (1, 2, 3, 5)]
+    total = sum(a for _, a, _ in waves)
+    tops = []
+    for x in range(width):
+        s = sum(a * math.sin(math.tau * k * x / width + phase) for k, a, phase in waves) / total
+        tops.append(int(height * (base - swell * 0.5 * s)))
+    pines = [(rng.uniform(0, width), rng.randint(9, 16)) for _ in range(trees)]
+
+    def shader(x: int, y: int) -> Pixel:
+        top = tops[x]
+        for px, tall in pines:
+            d = _wrap_distance(x + 0.5, px, width)
+            ground = tops[int(px) % width]
+            if ground - tall <= y < ground and d <= (y - (ground - tall)) * 0.3 + 0.5:
+                return body
+        if y < top:
+            return CLEAR
+        return rim if y == top else body
+
+    return shader
+
+
+def clouds(
+    width: int, height: int, body: Pixel, light: Pixel, seed: int, count: int = 5
+) -> Callable[[int, int], Pixel]:
+    """Flat-bottomed clouds built from overlapping circles, lit along the top.
+    Distances wrap across the width, so a cloud cut by the right edge finishes
+    at the left."""
+    rng = random.Random(seed)
+    puffs = []
+    for _ in range(count):
+        cx = rng.uniform(0, width)
+        cy = rng.uniform(height * 0.45, height * 0.7)
+        span = rng.uniform(26, 48)
+        for i in range(rng.randint(3, 5)):
+            puffs.append((cx + rng.uniform(-span, span) * 0.6, cy, rng.uniform(7, 13), cy + 6))
+
+    def shader(x: int, y: int) -> Pixel:
+        for px, py, r, floor in puffs:
+            if y > floor:
+                continue
+            if math.hypot(_wrap_distance(x, px, width), y - py) <= r:
+                return light if y < py - r * 0.35 else body
+        return CLEAR
+
+    return shader
+
+
+def starfield(
+    width: int,
+    height: int,
+    seed: int,
+    count: int,
+    color: tuple[int, int, int],
+    faint: int = 90,
+    bright: int = 230,
+    sparkle: float = 0.1,
+    moon: tuple[int, int, int] | None = None,
+) -> Callable[[int, int], Pixel]:
+    """Single-pixel stars of random brightness between `faint` and `bright`
+    alpha, a `sparkle` fraction of them drawn as small crosses. Positions wrap on
+    both axes, so the field tiles across and down. With `moon`, a cratered disc
+    sits in the upper right."""
+    rng = random.Random(seed)
+    lit: dict[tuple[int, int], Pixel] = {}
+    for _ in range(count):
+        x, y = rng.randrange(width), rng.randrange(height)
+        alpha = rng.randint(faint, bright)
+        lit[(x, y)] = color + (alpha,)
+        if rng.random() < sparkle:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                lit[((x + dx) % width, (y + dy) % height)] = color + (alpha // 2,)
+    if moon is not None:
+        mx, my, r = width * 0.78, height * 0.24, 11.0
+        craters = [(mx - 3, my - 2, 2.6), (mx + 4, my + 3, 2.0), (mx - 1, my + 5, 1.5)]
+        dark = tuple(max(0, v - 30) for v in moon)
+        for y in range(int(my - r) - 1, int(my + r) + 2):
+            for x in range(int(mx - r) - 1, int(mx + r) + 2):
+                if math.hypot(x - mx, y - my) <= r:
+                    pit = any(math.hypot(x - cx, y - cy) <= cr for cx, cy, cr in craters)
+                    lit[(x, y)] = (dark if pit else moon) + (255,)  # type: ignore[assignment]
+
+    return lambda x, y: lit.get((x, y), CLEAR)
+
+
 # --------------------------------------------------------------------------- #
 # audio helpers
 # --------------------------------------------------------------------------- #
@@ -302,6 +446,32 @@ def _leap(base: str) -> None:
     write_png(os.path.join(tex, "spike.png"), 16, 16, triangle_up(16, (214, 88, 92, 255)))
     write_png(os.path.join(tex, "flag.png"), 16, 16, rounded_box(16, (96, 214, 140, 255), 2))
     write_png(os.path.join(tex, "platform.png"), 16, 16, rounded_box(16, (120, 150, 220, 255), 3))
+    # The parallax night behind the level, farthest first, each drawn at 2x.
+    sky = os.path.join(tex, "parallax")
+    write_png(
+        os.path.join(sky, "stars.png"),
+        480,
+        135,
+        starfield(480, 135, 41, 150, (214, 222, 245), 60, 210, 0.08, moon=(232, 228, 206)),
+    )
+    write_png(
+        os.path.join(sky, "clouds.png"),
+        480,
+        48,
+        clouds(480, 48, (52, 60, 92, 200), (72, 82, 120, 215), 17),
+    )
+    write_png(
+        os.path.join(sky, "mountains.png"),
+        480,
+        96,
+        mountains(480, 96, (44, 52, 84, 255), (96, 106, 146, 255), 5),
+    )
+    write_png(
+        os.path.join(sky, "hills.png"),
+        480,
+        72,
+        hills(480, 72, (23, 28, 45, 255), (40, 50, 76, 255), 23, 0.5, 0.55, 11),
+    )
     audio = os.path.join(base, "assets/audio")
     write_wav(os.path.join(audio, "jump.wav"), sweep(0.12, 320, 720, 20, 0.45))
     write_wav(os.path.join(audio, "coin.wav"), blip(0.10, 1180, 26, gain=0.4))
@@ -316,6 +486,20 @@ def _swarm(base: str) -> None:
     write_png(os.path.join(tex, "brute.png"), 26, 26, rounded_box(26, (176, 96, 224, 255), 7))
     write_png(os.path.join(tex, "bullet.png"), 8, 8, disc(8, (255, 246, 168, 255)))
     write_png(os.path.join(tex, "spawn_ring.png"), 28, 28, ring(28, (255, 128, 128, 200)))
+    # Two depths of drifting stars on the arena floor, each tiling both ways.
+    space = os.path.join(tex, "parallax")
+    write_png(
+        os.path.join(space, "stars_far.png"),
+        240,
+        135,
+        starfield(240, 135, 7, 90, (150, 164, 214), 50, 120, 0.0),
+    )
+    write_png(
+        os.path.join(space, "stars_near.png"),
+        200,
+        120,
+        starfield(200, 120, 13, 22, (226, 232, 255), 110, 220, 0.3),
+    )
     audio = os.path.join(base, "assets/audio")
     write_wav(os.path.join(audio, "shoot.wav"), blip(0.07, 880, 40, square=True, gain=0.3))
     write_wav(os.path.join(audio, "hit.wav"), noise_burst(0.12, 34, 11, 0.45))

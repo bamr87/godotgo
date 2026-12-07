@@ -111,6 +111,31 @@ Two rules in it exist because of how Godot retires sound. A voice that is still 
 
 `util/fx.gd` is four static one-liners for 2D: `Fx.burst()` (a one-shot spray of particles), `Fx.popup()` (text that rises and fades), `Fx.punch()` (a scale pop) and `Fx.flash()` (a colour flash). Each cleans up after itself. `punch` and `flash` remember the node's resting scale and colour the first time they touch it, so retriggering mid-animation restarts from rest instead of ratcheting the node bigger or leaving it tinted. The default flash colour is brighter than white, because tinting a white sprite white does nothing.
 
+## Parallax
+
+`util/parallax.gd` (a `Node2D`) and `util/parallax_layer_spec.gd` (a `Resource`). A layered scrolling background described as data: each `ParallaxLayerSpec` is a texture, a `scroll_scale` (how far it moves per pixel of camera travel, so 0 is pinned to the screen and 1 moves with the world), an optional `autoscroll` drift, an `offset`, a `scale`, and which axes repeat. The node builds one Godot `Parallax2D` per spec, farthest first.
+
+```gdscript
+var parallax := Parallax.new()
+parallax.layers = [
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/stars.png"), Vector2(0.05, 0.0)),
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/clouds.png"), Vector2(0.12, 0.0), Vector2(-10, 0)),
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/hills.png"), Vector2(0.5, 0.1)),
+]
+add_child(parallax)   # layers are built in _ready
+```
+
+The scrolling is the engine's; `Parallax2D` replaced `ParallaxBackground`/`ParallaxLayer` in Godot 4.3 and is the one to build on. What it leaves to each game is arithmetic, and a mistake there shows as a gap at the edge of the screen, the one place nobody looks while testing:
+
+- **The repeat size has to equal the drawn tile exactly**, the texture's size times its scale, or a seam opens between copies. The spec computes it (`repeat_size()`), zero along an axis that does not repeat.
+- **One copy either side is not always enough.** `Parallax2D` wraps a layer to within one tile of the view's corner and draws `repeat_times` copies each side. That corner is the camera's *unzoomed* top-left whatever the zoom, which the framework's tests confirmed against the engine, so the copies needed are `ceil(view × (1 + 1/zoom) / (2 × tile))`. At zoom 1 that is `ceil(view / tile)`: a 480 px tile on a 960 px screen needs 2, and the same screen zoomed out to 0.5 needs 2 even for a 960 px tile. `Parallax.copies_needed()` is that formula, and the node applies it per layer for its `view_size` (the viewport by default, refitted in place when the window resizes) at its `min_zoom`.
+- **The sprite starts at the origin** (`centered = false`), because the wrap is of the node's origin; a centred sprite needs half a tile more than the count promises.
+- **A horizon has a bottom.** A hills layer that does not repeat vertically ends somewhere, and a camera that looks lower than the art reaches shows the sky beneath it. `fill_below` draws a tile-wide band of a colour (usually the art's bottom row) a whole view tall under the texture, repeated with it.
+
+Put the node in the world rather than under a `CanvasLayer`, so the current `Camera2D` reaches it, and ahead of the level in the tree so it draws behind. With no camera only `autoscroll` moves the layers, which is how Swarm drifts a starfield behind a fixed arena; there the node sits under the floor `ColorRect` with `clip_children` set, so the stars stop at the walls. A spec's `resource_name` names its node, which makes a scene tree and a failing test readable.
+
+`framework/tests/unit/test_parallax.gd` pans a real `Camera2D`, zoomed out, across the world and asserts the drawn copies cover the view at every step, and runs the same sweep with the engine's default of one copy to prove the check can fail. The layer art in the games is generated like every other asset: `tools/gen_assets.py` draws peaks, rolling hills, clouds and starfields whose shapes wrap at the edges, so the tiles meet without a seam.
+
 ## MaterialMakerLoader
 
 `util/material_maker_loader.gd`, all static. `load_material(dir, name)` returns the exported `.tres` when one exists, and otherwise assembles a `StandardMaterial3D` from whichever PNG maps are next to it. `find_maps(dir, stem)` exposes the discovery step. A packed `_orm.png` is split across the ambient-occlusion, roughness and metallic slots with the right channel selectors, without overriding any map that was exported separately.

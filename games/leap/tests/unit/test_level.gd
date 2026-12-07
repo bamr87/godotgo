@@ -130,3 +130,36 @@ func test_restart_reloads_the_scene_with_a_fresh_round() -> void:
 	assert_true(reloaded != _level)
 	assert_true(Game.is_playing())
 	assert_eq(Game.progress, 0)
+
+
+func test_the_night_behind_the_level_is_layered_far_to_near() -> void:
+	var parallax := _level.get_node(^"Parallax") as Parallax
+	var layers := parallax.built_layers()
+	assert_eq(layers.size(), 4, "stars, clouds, mountains and hills, each with its art")
+	assert_true(
+		parallax.get_index() < _level.get_node(^"World").get_index(), "drawn behind the level"
+	)
+	for i in layers.size():
+		assert_true(layers[i].scroll_scale.x < 1.0, "%s sits behind the world" % layers[i].name)
+		if i > 0:
+			assert_true(
+				layers[i].scroll_scale.x > layers[i - 1].scroll_scale.x,
+				"%s is nearer than %s, so it scrolls faster" % [layers[i].name, layers[i - 1].name]
+			)
+	assert_ne(layers[1].autoscroll, Vector2.ZERO, "the clouds drift on their own")
+
+
+func test_the_hills_hide_their_lower_edge_whatever_the_camera_does() -> void:
+	var parallax := _level.get_node(^"Parallax") as Parallax
+	var hills := parallax.built_layers()[3]
+	assert_eq(String(hills.name), "Hills")
+	var fill := hills.get_node_or_null(^"Fill") as ColorRect
+	assert_not_null(fill, "the land is filled below the hills' art")
+	# The lowest the camera's view can start is a hero falling to the kill line.
+	var view := parallax.cover_size()
+	var lowest_view_top := _level.kill_y - view.y * 0.5
+	var spec := parallax.spec_of(hills)
+	var land_bottom_on_screen := (
+		spec.offset.y - spec.scroll_scale.y * lowest_view_top + spec.tile_size().y + fill.size.y
+	)
+	assert_true(land_bottom_on_screen >= view.y, "the fill reaches the bottom of the screen")

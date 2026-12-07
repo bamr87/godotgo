@@ -42,6 +42,7 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | `Rng` determinism, saved state, weighted picks | swarm, cascade, shellkeep | `framework/tests/unit/test_rng.gd` |
 | `TextGrid` parsing, padding, bounds, mutation, round-trip | leap, shift, cascade | `framework/tests/unit/test_text_grid.gd` |
 | `MaterialMakerLoader`, including packed ORM channel splitting | orb-run | `framework/tests/unit/test_material_maker_loader.gd` against generated fixtures, and `games/orb-run/tests/unit/test_assets.gd` against a real 2048 px export |
+| `Parallax` layers built from data: repeat size equal to the drawn tile, enough copies for the widest zoom, a fill under a horizon, refitted when the viewport grows | leap, swarm | `framework/tests/unit/test_parallax.gd`, which pans a real zoomed-out `Camera2D` across the world and asserts the copies cover the view at every step, and runs the same sweep with the engine's default of one copy to prove the check can fail |
 | `DebugOverlay` self-built UI, F3 toggle, session readout | template, leap | `framework/tests/unit/test_debug_overlay.gd` |
 | `GodotGoTest` helpers: physics frames, signal recording, floors, skips | every suite | every suite |
 
@@ -57,8 +58,10 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | One-shot versus re-arming triggers | leap | `test_triggers.gd` |
 | A life budget, hazards, pits, and a goal that is not gated on collectibles | leap | `test_game.gd`, `test_level.gd` |
 | `AnimatableBody2D` platform path and phase offset | leap | `test_moving_platform.gd` |
+| A parallax night behind the level: stars, drifting clouds, mountains and hills, each nearer layer scrolling faster, and land that reaches the bottom of the screen however far the hero falls | leap | `test_level.gd` |
 | Pooled bullets with a hard ceiling, state-machine enemies, waves reproducible from a seed | swarm | `test_bullet.gd`, `test_enemy.gd`, `test_wave_planner.gd`, `test_arena.gd` playing a full round to a win and to a loss |
 | The wave counter never drifting from the enemies actually on the field | swarm | `test_arena.gd` clears the field mid-round and spawns into a live wave, asserting the ladder still advances |
+| Parallax with no camera: two starfields tiling both ways, the near one drifting faster, clipped to the arena floor | swarm | `test_arena.gd`, `test_assets.gd` |
 | Corner deadlock ending the round instead of stranding it | shift | `test_puzzle.gd`, `test_level.gd` |
 | A pure-logic puzzle core with undo, corner-deadlock detection and no physics node anywhere | shift | `test_puzzle.gd`, and `test_level.gd` asserting the scene contains no `CollisionObject2D` |
 | Levels proven solvable by replaying a stored solution | shift | `test_level_builder.gd` plays a move string through each shipped level |
