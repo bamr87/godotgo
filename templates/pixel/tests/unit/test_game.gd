@@ -53,6 +53,18 @@ func test_invulnerability_wears_off() -> void:
 	assert_true(Game.hurt())
 
 
+func test_pausing_does_not_use_up_invulnerability() -> void:
+	Game.start(3)
+	Game.hurt()
+	assert_true(Game.pause())
+	Game._process(Game.INVULNERABLE_SECONDS + 0.01)
+	assert_true(Game.resume())
+	assert_true(Game.is_invulnerable(), "time spent paused does not count")
+	assert_false(Game.hurt())
+	Game._process(Game.INVULNERABLE_SECONDS + 0.01)
+	assert_false(Game.is_invulnerable(), "the window still ends once play resumes")
+
+
 func test_losing_the_last_heart_ends_the_round() -> void:
 	Game.start(3)
 	var lost := record(Game.lost)

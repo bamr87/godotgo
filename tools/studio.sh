@@ -4,8 +4,10 @@
 # Usage:
 #   tools/studio.sh list                       what is pinned and what is installed
 #   tools/studio.sh <tool> [args...]           launch a tool (pixelorama, ldtk, furnace, ...)
+#                                              in the directory you call it from
 #   tools/studio.sh godot <project>            the pinned Godot editor on a project
-#   tools/studio.sh doctor                     start each installed tool once, headless
+#   tools/studio.sh doctor                     start each installed tool once, headless;
+#                                              exit 1 if one fails or is missing
 #   tools/studio.sh addon <name> <project>     copy a Godot importer (yati, ldtk-importer)
 #                                              into a game and enable it
 #   tools/studio.sh desktop [--remove]         menu entries in ~/.local/share/applications
@@ -17,6 +19,7 @@ source "$(dirname "${BASH_SOURCE[0]}")/lib.sh"
 # Help is the first argument's, or a subcommand's own: everything after a tool
 # name belongs to that tool.
 godotgo_help "${1:-}"
+caller_dir="$PWD"
 cd "$GODOTGO_ROOT" || exit 1
 
 bin_root="$GODOTGO_ROOT/.studio-bin"
@@ -69,10 +72,11 @@ cmd_doctor() {
 	godotgo_help "$@"
 	godotgo_no_options "$@"
 	[ $# -eq 0 ] || godotgo_usage_error "doctor takes no arguments"
-	local bad=0 name args out rc
+	local bad=0 missing=0 name args out rc
 	for name in $(apps); do
 		if [ ! -x "$bin_root/bin/$name" ]; then
 			printf '  %-12s missing    tools/install_studio.sh %s\n' "$name" "$name"
+			missing=$((missing + 1))
 			continue
 		fi
 		args="$(probe_args "$name")"
@@ -96,7 +100,7 @@ cmd_doctor() {
 			printf '  %-12s ok         %s\n' "$name" "$(probe_summary "$out")"
 		else
 			printf '  %-12s FAILED     exit %s: %s\n' "$name" "$rc" "$(printf '%s' "$out" | tail -1 | cut -c1-80)"
-			bad=1
+			bad=$((bad + 1))
 		fi
 	done
 	for name in $(rows | awk -F'\t' '$3 == "addon" { print $1 }'); do
@@ -104,9 +108,12 @@ cmd_doctor() {
 			printf '  %-12s ok         Godot addon in vendor/%s\n' "$name" "$name"
 		else
 			printf '  %-12s missing    tools/install_studio.sh %s\n' "$name" "$name"
+			missing=$((missing + 1))
 		fi
 	done
-	[ "$bad" -eq 0 ] || die "a tool failed to start"
+	[ "$bad" -eq 0 ] || echo "studio: $bad failed to start" >&2
+	[ "$missing" -eq 0 ] || echo "studio: $missing not installed (tools/install_studio.sh installs the whole kit)" >&2
+	[ $((bad + missing)) -eq 0 ] || exit 1
 }
 
 # The directory name under addons/ that each importer's own code expects.
@@ -126,16 +133,21 @@ cmd_addon() {
 	godotgo_help "$@"
 	godotgo_no_options "$@"
 	[ $# -eq 2 ] || godotgo_usage_error "addon needs <yati|ldtk-importer> <project>"
-	local name="$1" proj dir src
+	local name="$1" proj dir src dest stage
 	proj="$(godotgo_resolve "$2")" || exit 2
 	[ "$proj" != framework ] || die "importers belong to games, not to the framework"
-	dir="$(addon_dir "$name")"
+	# Without the exit, an unknown name leaves dir empty and the swap below would
+	# replace the game's whole addons/ directory.
+	dir="$(addon_dir "$name")" || exit 1
 	src="$GODOTGO_ROOT/vendor/$name"
 	[ -f "$src/plugin.cfg" ] || die "$name is not installed: tools/install_studio.sh $name"
-	rm -rf "$proj/addons/$dir"
-	mkdir -p "$proj/addons"
-	cp -R "$src" "$proj/addons/$dir"
-	rm -f "$proj/addons/$dir/.godotgo-version"
+	# Staged beside the old copy and swapped in whole, so a failed copy leaves the
+	# game's current importer as it was.
+	dest="$proj/addons/$dir"
+	stage="$proj/addons/.$dir.new"
+	rm -rf "$stage"
+	mkdir -p "$proj/addons" && cp -R "$src" "$stage" && rm -f "$stage/.godotgo-version" \
+		|| { rm -rf "$stage"; die "could not copy $name into $proj/addons"; }
 	{
 		echo "Vendored by tools/studio.sh addon from the release pinned in tools/studio-tools.tsv."
 		echo "Do not edit: re-run tools/studio.sh addon $name ${proj#games/} to update it."
@@ -145,9 +157,11 @@ cmd_addon() {
 		echo "license: $(field "$name" 5)"
 		echo "source:  $(field "$name" 7)"
 		echo "sha256:  $(field "$name" 6)"
-	} >"$proj/addons/$dir/VENDORED.txt"
-	godotgo_set_editor_plugin "$proj/project.godot" "res://addons/$dir/plugin.cfg" on
-	echo "==> $name in $proj/addons/$dir, enabled in project.godot"
+	} >"$stage/VENDORED.txt" || { rm -rf "$stage"; die "could not write VENDORED.txt for $name"; }
+	rm -rf "$dest" && mv "$stage" "$dest" || die "could not replace $dest; the new copy is in $stage"
+	godotgo_set_editor_plugin "$proj/project.godot" "res://addons/$dir/plugin.cfg" on \
+		|| die "$name is in $dest but could not be enabled in $proj/project.godot (is python3 installed?)"
+	echo "==> $name in $dest, enabled in project.godot"
 	echo "    verify with: tools/verify.sh ${proj#games/}"
 }
 
@@ -208,7 +222,12 @@ sub="$1"
 shift
 case "$sub" in
 	-h | --help | help) usage ;;
-	list) exec tools/install_studio.sh --list ;;
+	list)
+		godotgo_help "$@"
+		godotgo_no_options "$@"
+		[ $# -eq 0 ] || godotgo_usage_error "list takes no arguments"
+		exec tools/install_studio.sh --list
+		;;
 	doctor) cmd_doctor "$@" ;;
 	addon) cmd_addon "$@" ;;
 	desktop) cmd_desktop "$@" ;;
@@ -229,7 +248,9 @@ case "$sub" in
 	*)
 		case "$sub" in -*) godotgo_reject_option "$sub" ;; esac
 		rows | cut -f1 | grep -qx "$sub" || godotgo_usage_error "unknown tool '$sub' (see --help)"
-		l="$(launcher "$sub")"
+		l="$(launcher "$sub")" || exit 1
+		# Back to where the caller was, so a relative file argument means their file.
+		cd "$caller_dir" || die "cannot return to $caller_dir"
 		on_host "$l" "$@"
 		;;
 esac

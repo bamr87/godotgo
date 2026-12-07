@@ -44,7 +44,7 @@ The three extra engines are for prototyping an idea before committing to it in G
 
 ## Running the tools
 
-`tools/studio.sh <tool> [args]` launches a tool. From inside a Flatpak sandbox (Claude Code in VS Code on SteamOS) it starts the tool on the host with `flatpak-spawn --host`, where it gets the real display, GPU, audio and gamepads. `tools/studio.sh doctor` starts each tool once without a window where the tool has a switch for it, and reports which ones it could only check were installed.
+`tools/studio.sh <tool> [args]` launches a tool. From inside a Flatpak sandbox (Claude Code in VS Code on SteamOS) it starts the tool on the host with `flatpak-spawn --host`, where it gets the real display, GPU, audio and gamepads. `tools/studio.sh doctor` starts each tool once without a window where the tool has a switch for it, and reports which ones it could only check were installed. It exits 1 when a tool fails to start or is not installed, so after installing only part of the kit, read its list rather than its exit code. A tool starts in the directory you call it from, so `tools/studio.sh tiled map.tmx` takes a path relative to where you are.
 
 `tools/studio.sh desktop` writes `GodotGo: <tool>` entries to `~/.local/share/applications`, including the pinned Godot's project manager. On SteamOS, add them to Steam with Games, Add a Non-Steam Game to My Library, and they launch from Game Mode with controller support. `tools/studio.sh desktop --remove` takes them out again.
 
@@ -57,7 +57,7 @@ The three extra engines are for prototyping an idea before committing to it in G
 - **Rules in the session:** hearts with an invulnerability window after each hit, and collectibles that count towards the objective.
 - **A player** with 8-way movement, 4-way facing for sprite sheets, a dash on a cooldown and an `attacked` signal.
 - **Physics layers** 5 `enemies`, 6 `hitboxes` and 7 `hurtboxes` on top of the shared 1–4.
-- **19 tests**, including `test_pixel_contract.gd`, which fails if any display setting above drifts.
+- **21 tests**, including `test_pixel_contract.gd`, which fails if any display setting above drifts.
 
 ## From tool to game
 

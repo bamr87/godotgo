@@ -117,7 +117,7 @@ features:
     docs: "docs/retro-studio.md"
   - id: GODOTGO-012
     title: "Pixel-art game template"
-    description: "tools/new_game.sh --template pixel: a top-down action-RPG starter with pixel-perfect display settings pinned by a test, keyboard and gamepad bindings, hearts, a dashing player and 19 passing tests"
+    description: "tools/new_game.sh --template pixel: a top-down action-RPG starter with pixel-perfect display settings pinned by a test, keyboard and gamepad bindings, hearts, a dashing player and 21 passing tests"
     implemented: true
     status: shipped
     prd: [FR7]

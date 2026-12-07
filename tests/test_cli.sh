@@ -75,16 +75,18 @@ last=""
 
 # run <tool> [args ...]: tools/<tool>.sh in the scratch workspace, under the
 # watchdog, with the shell running this file. Sets $rc; output lands in
-# $scratch/out and $scratch/err, stand-in calls in $STUB_CALLS.
+# $scratch/out and $scratch/err, stand-in calls in $STUB_CALLS. Set run_dir to
+# call the tool from another directory.
+run_dir=""
 run() {
 	local tool="$1"
 	shift
 	last="tools/$tool.sh $*"
 	: >"$STUB_CALLS"
 	(
-		cd "$ws" || exit 1
+		cd "${run_dir:-$ws}" || exit 1
 		PATH="$stubs:$PATH" GODOT_BIN="$stubs/godot" \
-			perl -e 'alarm 5; exec @ARGV; exit 127' "$BASH" "tools/$tool.sh" "$@"
+			perl -e 'alarm 5; exec @ARGV; exit 127' "$BASH" "$ws/tools/$tool.sh" "$@"
 	) >"$scratch/out" 2>"$scratch/err"
 	rc=$?
 }
@@ -198,7 +200,7 @@ export XDG_DATA_HOME="$scratch/xdg"
 cat >"$ws/tools/studio-tools.tsv" <<'TSV'
 pixelorama	1	appimage	Pixel editor	MIT	0	http://x	x
 TSV
-for sub in desktop doctor addon; do
+for sub in list desktop doctor addon; do
 	run studio "$sub" --help
 	expect_rc 0
 	expect_in out "Usage:"
@@ -211,15 +213,70 @@ run studio desktop extra
 expect_rc 2
 run studio doctor extra
 expect_rc 2
+run studio list extra
+expect_rc 2
+run studio list
+expect_rc 0
+expect_in out "pixelorama"
+# A missing tool is a failure, not a quiet pass.
+run studio doctor
+expect_rc 1
+expect_in out "missing"
+expect_in err "1 not installed"
+run studio pixelorama
+expect_rc 1
+expect_in err "pixelorama is not installed"
+expect_not_in err "command not found"
 run studio addon yati
 expect_rc 2
 run studio godot --bogus
 expect_rc 2
 expect_no_file "$XDG_DATA_HOME"
+# addon: a failure is reported, and what the game had stays as it was.
+printf 'yati\t2\taddon\tTiled importer\tMIT\t0\thttp://x\taddons\n' >>"$ws/tools/studio-tools.tsv"
+mkdir -p "$ws/vendor/yati" "$ws/vendor/godot_ai" "$ws/games/leap/addons/YATI"
+: >"$ws/vendor/yati/plugin.cfg"
+: >"$ws/vendor/godot_ai/plugin.cfg"
+echo old >"$ws/games/leap/addons/YATI/old.txt"
+expect_old_addon() {
+	checks=$((checks + 1))
+	[ -f "$ws/games/leap/addons/YATI/old.txt" ] || fail "the game's own importer is gone"
+}
+# An installed addon that is not an importer must not touch the game's addons.
+run studio addon godot_ai leap
+expect_rc 1
+expect_in err "no Godot addon called 'godot_ai'"
+expect_old_addon
+printf '#!/bin/sh\nexit 1\n' >"$stubs/cp"
+chmod +x "$stubs/cp"
+run studio addon yati leap
+rm -f "$stubs/cp"
+expect_rc 1
+expect_in err "could not copy yati"
+expect_not_in out "enabled in project.godot"
+expect_old_addon
+printf '#!/bin/sh\nexit 1\n' >"$stubs/python3"
+chmod +x "$stubs/python3"
+run studio addon yati leap
+rm -f "$stubs/python3"
+expect_rc 1
+expect_in err "could not be enabled"
+expect_not_in out "enabled in project.godot"
+run studio addon yati leap
+expect_rc 0
+expect_in out "enabled in project.godot"
+expect_no_file "$ws/games/leap/addons/YATI/old.txt"
+expect_no_file "$ws/games/leap/addons/.YATI.new"
+checks=$((checks + 1))
+grep -qF "version: 2" "$ws/games/leap/addons/YATI/VENDORED.txt" || fail "no version in VENDORED.txt"
+checks=$((checks + 1))
+grep -qF "res://addons/YATI/plugin.cfg" "$ws/games/leap/project.godot" || fail "YATI is not in project.godot"
+rm -rf "$ws/vendor" "$ws/games/leap/addons"
+: >"$ws/games/leap/project.godot"
 # An unwired project opens in the pinned editor with telemetry off; a wired one
 # goes through godot_ai.sh, never a bare editor.
 # Inside a Flatpak sandbox studio.sh hands the launch to the host, out of reach
-# of the stand-ins, so these two run only on a plain shell.
+# of the stand-ins, so these three run only on a plain shell.
 if [ ! -f /.flatpak-info ]; then
 	run studio godot leap
 	expect_rc 1
@@ -230,6 +287,16 @@ if [ ! -f /.flatpak-info ]; then
 	expect_in err "godot-ai is not installed"
 	expect_nothing_ran
 	rmdir "$ws/games/leap/addons/godot_ai"
+	# A tool starts where the caller is, so a relative path means their file.
+	mkdir -p "$ws/.studio-bin/bin"
+	printf '#!/bin/sh\necho "pixelorama in ${PWD##*/}: $*" >>"$STUB_CALLS"\n' >"$ws/.studio-bin/bin/pixelorama"
+	chmod +x "$ws/.studio-bin/bin/pixelorama"
+	run_dir="$ws/games/leap"
+	run studio pixelorama hero.pxo
+	run_dir=""
+	expect_rc 0
+	expect_call "pixelorama in leap: hero.pxo"
+	rm -rf "$ws/.studio-bin"
 fi
 unset XDG_DATA_HOME
 

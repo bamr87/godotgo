@@ -12,7 +12,8 @@ signal health_changed(health: int, max_health: int)
 
 ## Hearts the player starts each round with.
 const MAX_HEALTH := 3
-## Seconds the player cannot be hurt again after a hit.
+## Seconds of play, not counting time paused, in which the player cannot be hurt
+## again after a hit.
 const INVULNERABLE_SECONDS := 0.8
 ## Score awarded for each collectible.
 const POINTS_PER_PICKUP := 10
@@ -24,7 +25,8 @@ var _invulnerable_left := 0.0
 
 func _process(delta: float) -> void:
 	super(delta)
-	_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
+	if is_playing():
+		_invulnerable_left = maxf(_invulnerable_left - delta, 0.0)
 
 
 ## Begins a round at full health.

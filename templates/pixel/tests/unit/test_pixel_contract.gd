@@ -22,11 +22,18 @@ func test_the_world_scales_by_whole_multiples() -> void:
 func test_textures_are_never_smoothed() -> void:
 	assert_eq(_setting("rendering/textures/canvas_textures/default_texture_filter"), 0)
 	assert_eq(_setting("gui/theme/default_font_antialiasing"), 0)
+	assert_eq(_setting("gui/theme/default_font_hinting"), 0)
+	assert_eq(_setting("gui/theme/default_font_subpixel_positioning"), 0)
 
 
 func test_sprites_land_on_whole_pixels() -> void:
 	assert_true(_setting("rendering/2d/snap/snap_2d_transforms_to_pixel"))
 	assert_true(_setting("rendering/2d/snap/snap_2d_vertices_to_pixel"))
+
+
+func test_the_renderer_is_compatibility() -> void:
+	assert_eq(_setting("rendering/renderer/rendering_method"), "gl_compatibility")
+	assert_eq(_setting("rendering/renderer/rendering_method.mobile"), "gl_compatibility")
 
 
 func test_every_action_has_a_keyboard_and_a_gamepad_binding() -> void:
