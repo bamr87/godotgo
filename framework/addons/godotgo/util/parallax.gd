@@ -9,10 +9,12 @@ extends Node2D
 ## the one place nobody looks while testing. The repeat size has to be the
 ## texture's size times its scale exactly, or a seam opens between copies.
 ##
-## And a layer is drawn once either side of where it wrapped to, which covers
-## the view only while the texture is at least a view wide and the camera is
-## not zoomed out. A narrower texture or a wider view needs more copies, and
-## [method copies_needed] works out how many.
+## And the default of one extra copy covers the view only while the texture is
+## at least a view wide and the camera is not zoomed out. [Parallax2D] wraps a
+## layer to within one tile of the view's corner, and the renderer draws the
+## [member Parallax2D.repeat_times] copies unevenly: half of them, rounded up,
+## ahead of the original and the rest behind it. A narrower texture or a wider
+## view needs more, and [method copies_needed] works out how many.
 ##
 ## [codeblock]
 ## var parallax := Parallax.new()
@@ -37,31 +39,58 @@ extends Node2D
 @export var view_size := Vector2.ZERO
 ## The farthest the camera zooms out, as a [member Camera2D.zoom] value: 0.5
 ## shows twice as much of the world. Layers carry enough copies to cover that
-## view. Zooming in needs nothing extra.
+## view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01.
 @export_range(0.05, 1.0, 0.05) var min_zoom := 1.0
 
 var _built: Array[Parallax2D] = []
 var _built_specs: Array[ParallaxLayerSpec] = []
 
 
+func _enter_tree() -> void:
+	var viewport := get_viewport()
+	if not viewport.size_changed.is_connected(_refit):
+		viewport.size_changed.connect(_refit)
+	# A node moved into another viewport may now have a different view to cover.
+	_refit()
+
+
+func _exit_tree() -> void:
+	var viewport := get_viewport()
+	if viewport.size_changed.is_connected(_refit):
+		viewport.size_changed.disconnect(_refit)
+
+
 func _ready() -> void:
 	build()
-	get_viewport().size_changed.connect(_refit)
 
 
-## How many copies of a tile [param tile] pixels across must be drawn on each
-## side of the original so that a view [param view] pixels across, at camera
-## zoom [param zoom], never shows a gap. [Parallax2D] wraps a layer to within
-## one tile of the view's [i]unzoomed[/i] corner, so a camera zoomed out to 0.5
-## needs half as many copies again as one at 1. Returns 0 when there is nothing
-## to tile, and at least 1 otherwise.
+## The [member Parallax2D.repeat_times] that a tile [param tile] pixels across
+## needs so that a view [param view] pixels across, at camera zoom
+## [param zoom], never shows a gap. Returns 0 when there is nothing to tile.
+##
+## Two facts about the engine, both measured against Godot 4.7, decide it.
+## [Parallax2D] wraps the original to within one tile [i]before[/i] the view's
+## [i]unzoomed[/i] corner, whatever the zoom. And with [code]n[/code] copies
+## the renderer draws [code]ceil(n / 2)[/code] ahead of the original and
+## [code]floor(n / 2)[/code] behind it, not [code]n[/code] each side. So the
+## copies ahead have to reach the far edge of the widest view, the copies
+## behind have to reach back to its near edge when it is zoomed out, and the
+## answer is the smallest [code]n[/code] that splits that way: 1 for a tile a
+## view wide at zoom 1, 3 for a tile half a view wide, 19 for a tenth.
+##
+## Each copy is another draw (per axis, so a layer repeating both ways costs
+## [code](n + 1)²[/code]), so draw a small texture at a larger
+## [member ParallaxLayerSpec.scale] rather than tiling it dozens of times.
 static func copies_needed(tile: float, view: float, zoom: float = 1.0) -> int:
 	if tile <= 0.0:
 		return 0
-	var reach := maxf(view, 0.0) * 0.5 * (1.0 + 1.0 / maxf(zoom, 0.01))
+	var half := maxf(view, 0.0) * 0.5
+	var inverse := 1.0 / maxf(zoom, 0.01)
 	# The tolerance keeps an exact fit (a 960 px tile on a 960 px view) at one
-	# copy instead of rounding a hair of float error up to two.
-	return maxi(1, ceili(reach / tile - 0.0001))
+	# tile instead of rounding a hair of float error up to two.
+	var ahead := ceili(half * (1.0 + inverse) / tile - 0.0001)
+	var behind := maxi(ceili(half * (inverse - 1.0) / tile - 0.0001), 0)
+	return maxi(1, maxi(2 * ahead - 1, 2 * behind))
 
 
 ## Builds a [Parallax2D] for every entry in [member layers], replacing any built
@@ -165,7 +194,7 @@ func _build_layer(spec: ParallaxLayerSpec) -> Parallax2D:
 func _size_fill(fill: ColorRect, spec: ParallaxLayerSpec) -> void:
 	var tile := spec.tile_size()
 	fill.position = Vector2(0.0, tile.y)
-	fill.size = Vector2(tile.x, ceilf(cover_size().y / min_zoom))
+	fill.size = Vector2(tile.x, ceilf(cover_size().y / maxf(min_zoom, 0.01)))
 
 
 # The viewport changed size: recount the copies and stretch the fills in place

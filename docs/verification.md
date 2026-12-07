@@ -42,7 +42,7 @@ WITH_EXPORT_TEMPLATES=1 tools/docker.sh build && tools/docker.sh export orb-run
 | `Rng` determinism, saved state, weighted picks | swarm, cascade, shellkeep | `framework/tests/unit/test_rng.gd` |
 | `TextGrid` parsing, padding, bounds, mutation, round-trip | leap, shift, cascade | `framework/tests/unit/test_text_grid.gd` |
 | `MaterialMakerLoader`, including packed ORM channel splitting | orb-run | `framework/tests/unit/test_material_maker_loader.gd` against generated fixtures, and `games/orb-run/tests/unit/test_assets.gd` against a real 2048 px export |
-| `Parallax` layers built from data: repeat size equal to the drawn tile, enough copies for the widest zoom, a fill under a horizon, refitted when the viewport grows | leap, swarm | `framework/tests/unit/test_parallax.gd`, which pans a real zoomed-out `Camera2D` across the world and asserts the copies cover the view at every step, and runs the same sweep with the engine's default of one copy to prove the check can fail |
+| `Parallax` layers built from data: repeat size equal to the drawn tile, enough copies for the widest zoom, a fill under a horizon, refitted when the viewport grows | leap, swarm | `framework/tests/unit/test_parallax.gd`, which pans a real zoomed-out `Camera2D` across the world and asserts the copies cover the view at every step, runs the same sweep one copy short to prove the check can fail, and, wherever a renderer exists (it skips headless), reads real frames to prove the renderer's uneven split of copies that the sweep relies on |
 | `DebugOverlay` self-built UI, F3 toggle, session readout | template, leap | `framework/tests/unit/test_debug_overlay.gd` |
 | `GodotGoTest` helpers: physics frames, signal recording, floors, skips | every suite | every suite |
 

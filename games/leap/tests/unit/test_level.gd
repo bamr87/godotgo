@@ -149,17 +149,26 @@ func test_the_night_behind_the_level_is_layered_far_to_near() -> void:
 	assert_ne(layers[1].autoscroll, Vector2.ZERO, "the clouds drift on their own")
 
 
-func test_the_hills_hide_their_lower_edge_whatever_the_camera_does() -> void:
+func test_the_land_reaches_the_bottom_of_the_screen_wherever_the_hero_can_be() -> void:
 	var parallax := _level.get_node(^"Parallax") as Parallax
 	var hills := parallax.built_layers()[3]
 	assert_eq(String(hills.name), "Hills")
 	var fill := hills.get_node_or_null(^"Fill") as ColorRect
 	assert_not_null(fill, "the land is filled below the hills' art")
-	# The lowest the camera's view can start is a hero falling to the kill line.
-	var view := parallax.cover_size()
-	var lowest_view_top := _level.kill_y - view.y * 0.5
-	var spec := parallax.spec_of(hills)
-	var land_bottom_on_screen := (
-		spec.offset.y - spec.scroll_scale.y * lowest_view_top + spec.tile_size().y + fill.size.y
-	)
-	assert_true(land_bottom_on_screen >= view.y, "the fill reaches the bottom of the screen")
+	# A camera of our own stands in for the hero's, from the top of the map down
+	# to the kill line, and the fill is read where the engine actually put it.
+	var camera := Camera2D.new()
+	_level.add_child(camera)
+	camera.make_current()
+	var short := []
+	for y in range(0, int(_level.kill_y) + 1, 50):
+		camera.position = Vector2(_level.spawn_point.x, y)
+		await tree.process_frame
+		await tree.process_frame
+		var screen_bottom := (
+			camera.get_screen_center_position().y + camera.get_viewport_rect().size.y * 0.5
+		)
+		if fill.global_position.y + fill.size.y < screen_bottom:
+			short.append(y)
+	await free_node(camera)
+	assert_eq(short, [], "camera heights where the land ended above the bottom of the screen")

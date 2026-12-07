@@ -23,7 +23,8 @@ extends Resource
 ## foreground that passes in front of the world faster than it.
 @export var scroll_scale := Vector2(0.5, 0.5)
 ## Pixels per second the layer drifts by itself, with or without a camera:
-## clouds, stars, fog. It moves only along an axis that repeats.
+## clouds, stars, fog. Drift only along an axis that repeats: along one that
+## does not, the layer drifts away and never comes back.
 @export var autoscroll := Vector2.ZERO
 ## Where the texture's top-left corner sits while the camera's view starts at
 ## the world origin. Along an axis that repeats it only shifts where the copies
