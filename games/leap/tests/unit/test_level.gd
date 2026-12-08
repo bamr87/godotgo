@@ -130,3 +130,45 @@ func test_restart_reloads_the_scene_with_a_fresh_round() -> void:
 	assert_true(reloaded != _level)
 	assert_true(Game.is_playing())
 	assert_eq(Game.progress, 0)
+
+
+func test_the_night_behind_the_level_is_layered_far_to_near() -> void:
+	var parallax := _level.get_node(^"Parallax") as Parallax
+	var layers := parallax.built_layers()
+	assert_eq(layers.size(), 4, "stars, clouds, mountains and hills, each with its art")
+	assert_true(
+		parallax.get_index() < _level.get_node(^"World").get_index(), "drawn behind the level"
+	)
+	for i in layers.size():
+		assert_true(layers[i].scroll_scale.x < 1.0, "%s sits behind the world" % layers[i].name)
+		if i > 0:
+			assert_true(
+				layers[i].scroll_scale.x > layers[i - 1].scroll_scale.x,
+				"%s is nearer than %s, so it scrolls faster" % [layers[i].name, layers[i - 1].name]
+			)
+	assert_ne(layers[1].autoscroll, Vector2.ZERO, "the clouds drift on their own")
+
+
+func test_the_land_reaches_the_bottom_of_the_screen_wherever_the_hero_can_be() -> void:
+	var parallax := _level.get_node(^"Parallax") as Parallax
+	var hills := parallax.built_layers()[3]
+	assert_eq(String(hills.name), "Hills")
+	var fill := hills.get_node_or_null(^"Fill") as ColorRect
+	assert_not_null(fill, "the land is filled below the hills' art")
+	# A camera of our own stands in for the hero's, from the top of the map down
+	# to the kill line, and the fill is read where the engine actually put it.
+	var camera := Camera2D.new()
+	_level.add_child(camera)
+	camera.make_current()
+	var short := []
+	for y in range(0, int(_level.kill_y) + 1, 50):
+		camera.position = Vector2(_level.spawn_point.x, y)
+		await tree.process_frame
+		await tree.process_frame
+		var screen_bottom := (
+			camera.get_screen_center_position().y + camera.get_viewport_rect().size.y * 0.5
+		)
+		if fill.global_position.y + fill.size.y < screen_bottom:
+			short.append(y)
+	await free_node(camera)
+	assert_eq(short, [], "camera heights where the land ended above the bottom of the screen")

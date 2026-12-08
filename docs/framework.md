@@ -111,6 +111,33 @@ Two rules in it exist because of how Godot retires sound. A voice that is still 
 
 `util/fx.gd` is four static one-liners for 2D: `Fx.burst()` (a one-shot spray of particles), `Fx.popup()` (text that rises and fades), `Fx.punch()` (a scale pop) and `Fx.flash()` (a colour flash). Each cleans up after itself. `punch` and `flash` remember the node's resting scale and colour the first time they touch it, so retriggering mid-animation restarts from rest instead of ratcheting the node bigger or leaving it tinted. The default flash colour is brighter than white, because tinting a white sprite white does nothing.
 
+## Parallax
+
+`util/parallax.gd` (a `Node2D`) and `util/parallax_layer_spec.gd` (a `Resource`). A layered scrolling background described as data: each `ParallaxLayerSpec` is a texture, a `scroll_scale` (how far it moves per pixel of camera travel, so 0 is pinned to the screen and 1 moves with the world), an optional `autoscroll` drift, an `offset`, a `scale`, and which axes repeat. The node builds one Godot `Parallax2D` per spec, farthest first.
+
+```gdscript
+var parallax := Parallax.new()
+parallax.layers = [
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/stars.png"), Vector2(0.05, 0.0)),
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/clouds.png"), Vector2(0.12, 0.0), Vector2(-10, 0)),
+	ParallaxLayerSpec.new(preload("res://assets/textures/parallax/hills.png"), Vector2(0.5, 0.1)),
+]
+add_child(parallax)   # layers are built in _ready
+```
+
+The scrolling is the engine's; `Parallax2D` replaced `ParallaxBackground`/`ParallaxLayer` in Godot 4.3 and is the one to build on. What it leaves to each game is arithmetic, and a mistake there shows as a gap at the edge of the screen, the one place nobody looks while testing:
+
+- **The repeat size has to equal the drawn tile exactly**, the texture's size times its scale, or a seam opens between copies. The spec computes it (`repeat_size()`), zero along an axis that does not repeat.
+- **The default of one extra copy is not always enough, and copies are not drawn evenly.** Two facts about the engine, both measured against 4.7, decide the count. `Parallax2D` wraps the original to within one tile *before* the camera's *unzoomed* top-left corner, whatever the zoom. And with `repeat_times = n` the renderer draws the original plus `n` copies: `ceil(n/2)` ahead of it and `floor(n/2)` behind, not `n` on each side. So the copies ahead must reach the far edge of the widest view, `ahead = ceil(view × (1 + 1/zoom) / (2 × tile))`; the copies behind must reach its near edge once it is zoomed out, `behind = ceil(view × (1/zoom − 1) / (2 × tile))`; and the count is the smallest `n` that splits that way, `max(2 × ahead − 1, 2 × behind, 1)`. A tile a view wide at zoom 1 needs 1; a 480 px tile on a 960 px screen needs 3; a 960 px tile zoomed out to 0.5 needs 3 (two ahead, one behind). `Parallax.copies_needed()` is that formula, and the node applies it per layer for its `view_size` (the viewport by default) at its `min_zoom`, and refits in place when either one changes, the window resizes or the node moves to another viewport. Every copy is a draw on each axis it repeats along, so draw a small texture at a larger `scale` rather than tiling it dozens of times.
+- **The sprite starts at the origin** (`centered = false`), because the wrap is of the node's origin; a centred sprite needs half a tile more than the count promises.
+- **A horizon has a bottom.** A hills layer that does not repeat vertically ends somewhere, and a camera that looks lower than the art reaches shows the sky beneath it. `fill_below` draws a tile-wide band of a colour (usually the art's bottom row) a whole view tall under the texture, repeated with it.
+
+Put the node in the world rather than under a `CanvasLayer`, so the current `Camera2D` reaches it, and ahead of the level in the tree so it draws behind. With no camera only `autoscroll` moves the layers, which is how Swarm drifts a starfield behind a fixed arena; there the node sits under the floor `ColorRect` with `clip_children` set, so the stars stop at the walls. A spec's `resource_name` names its node, which makes a scene tree and a failing test readable.
+
+Leave the node and its ancestors at the world origin, neither scaled nor rotated: `Parallax2D` places a layer relative to its parent, so a transform there moves the drawn copies off the view the count was made for and can leave a strip at its edge uncovered. An offset is safe only when an ancestor at that same offset clips the layers to its own rect, as Swarm's floor does 16 px in from the corner.
+
+`framework/tests/unit/test_parallax.gd` pans a real `Camera2D`, zoomed out, across the world and asserts the drawn copies cover the view at every step, and runs the same sweep one copy short to prove the check can fail. That sweep takes the renderer's uneven split as given, so a further test reads real frames and asserts every column is covered; it skips in the headless gate and runs wherever there is a renderer, for instance `xvfb-run -a tools/godot.sh --path framework --rendering-driver opengl3 --rendering-method gl_compatibility --script res://addons/godotgo/testing/test_runner.gd -- --filter=parallax`. A first version of this class read `repeat_times` as copies on each side; its own sweep shared that mistake and passed while Swarm's far starfield had a bare band, which an independent review caught from the renderer's source and this pixel test now pins down. The layer art in the games is generated like every other asset: `tools/gen_assets.py` draws peaks, rolling hills, clouds and starfields whose shapes wrap at the edges, so the tiles meet without a seam.
+
 ## MaterialMakerLoader
 
 `util/material_maker_loader.gd`, all static. `load_material(dir, name)` returns the exported `.tres` when one exists, and otherwise assembles a `StandardMaterial3D` from whichever PNG maps are next to it. `find_maps(dir, stem)` exposes the discovery step. A packed `_orm.png` is split across the ambient-occlusion, roughness and metallic slots with the right channel selectors, without overriding any map that was exported separately.

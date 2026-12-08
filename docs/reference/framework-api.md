@@ -20,6 +20,8 @@ Why each piece exists and how the pieces fit together is in [the framework guide
 | [Fx](#fx) | `util/fx.gd` | One-line visual feedback for 2D games: particle bursts, floating text, a scale punch and a colour flash. |
 | [MaterialMakerLoader](#materialmakerloader) | `util/material_maker_loader.gd` | Loads a Material Maker Godot export (StandardMaterial3D .tres) or builds one from PBR maps sitting next to the material. |
 | [ObjectPool](#objectpool) | `util/object_pool.gd` | Reuses instances of a `PackedScene` instead of allocating one per spawn. |
+| [Parallax](#parallax) | `util/parallax.gd` | A layered scrolling background. |
+| [ParallaxLayerSpec](#parallaxlayerspec) | `util/parallax_layer_spec.gd` | One layer of a [`Parallax`](#parallax) background: what it shows, how far away it is, and whether it drifts on its own. |
 | [Rng](#rng) | `util/rng.gd` | Deterministic random numbers. |
 | [Shake](#shake) | `util/shake.gd` | Trauma-based screen shake: hits add trauma, trauma decays on its own, and the offset is smooth noise scaled by trauma squared. |
 | [SoundBank](#soundbank) | `util/sound_bank.gd` | Named sound effects played on a small set of shared voices. |
@@ -374,6 +376,80 @@ A pooled scene may implement `pool_acquired()` and `pool_released()` to reset it
 - `func in_use() -> int` — Instances currently handed out.
 - `func available() -> int` — Spare instances ready to hand out.
 - `func created() -> int` — Instances this pool has ever created.
+
+## Parallax
+
+`util/parallax.gd` · extends `Node2D`
+
+A layered scrolling background. Give it layers from farthest to nearest and it builds a `Parallax2D` for each, tiled without seams and repeated often enough to cover the view at the widest zoom the camera uses.
+
+Godot's `Parallax2D` does the scrolling. What it leaves to every game is the arithmetic, and a mistake there shows as a gap at the edge of the screen, the one place nobody looks while testing. The repeat size has to be the texture's size times its scale exactly, or a seam opens between copies.
+
+And the default of one extra copy covers the view only while the texture is at least a view wide and the camera is not zoomed out. `Parallax2D` wraps a layer to within one tile of the view's corner, and the renderer draws the `Parallax2D.repeat_times` copies unevenly: half of them, rounded up, ahead of the original and the rest behind it. A narrower texture or a wider view needs more, and `copies_needed()` works out how many.
+
+```gdscript
+var parallax := Parallax.new()
+parallax.layers = [
+    ParallaxLayerSpec.new(preload("res://assets/textures/stars.png"), Vector2(0.05, 0.0)),
+    ParallaxLayerSpec.new(preload("res://assets/textures/hills.png"), Vector2(0.5, 0.1)),
+]
+add_child(parallax)   # the layers are built in _ready
+```
+
+Put it in the world rather than under a `CanvasLayer`, so the camera reaches it, and ahead of the level in the tree, so it draws behind. The layers follow whichever `Camera2D` is current. With no camera they stay where they are and only `ParallaxLayerSpec.autoscroll` moves them, which is enough for a drifting starfield behind a fixed arena.
+
+Leave this node and its ancestors at the world origin, neither scaled nor rotated. `Parallax2D` places a layer relative to its parent, so a transform here moves the drawn copies off the view the count was made for and can leave a strip at its edge uncovered. An offset is safe only when an ancestor at that same offset clips the layers to its own rect.
+
+### Properties
+
+- `@export var layers: Array[ParallaxLayerSpec] = []` — The layers, farthest first; each one draws over the one before it. Changes made after the node is ready take effect at the next `build()`.
+- `@export var view_size := Vector2.ZERO` — The view every layer must cover, in pixels. Zero uses the viewport's visible size, and keeps up with it if the window is resized. A change takes effect at once, in place.
+- `@export_range(0.05, 1.0, 0.05) var min_zoom := 1.0` — The farthest the camera zooms out, as a `Camera2D.zoom` value: 0.5 shows twice as much of the world. Layers carry enough copies to cover that view. Zooming in needs nothing extra. Values below 0.01 are read as 0.01. A change takes effect at once, in place.
+
+### Methods
+
+- `static func copies_needed(tile: float, view: float, zoom: float = 1.0) -> int` — The `Parallax2D.repeat_times` that a tile `tile` pixels across needs so that a view `view` pixels across, at camera zoom `zoom`, never shows a gap. Returns 0 when there is nothing to tile. Two facts about the engine, both measured against Godot 4.7, decide it. `Parallax2D` wraps the original to within one tile *before* the view's *unzoomed* corner, whatever the zoom. And with `n` copies the renderer draws `ceil(n / 2)` ahead of the original and `floor(n / 2)` behind it, not `n` each side. So the copies ahead have to reach the far edge of the widest view, the copies behind have to reach back to its near edge when it is zoomed out, and the answer is the smallest `n` that splits that way: 1 for a tile a view wide at zoom 1, 3 for a tile half a view wide, 19 for a tenth. Each copy is another draw (per axis, so a layer repeating both ways costs `(n + 1)²`), so draw a small texture at a larger `ParallaxLayerSpec.scale` rather than tiling it dozens of times.
+- `func build() -> Array[Parallax2D]` — Builds a `Parallax2D` for every entry in `layers`, replacing any built before, and returns them farthest first. A spec with no texture is skipped and has no layer.
+- `func add_layer(spec: ParallaxLayerSpec) -> Parallax2D` — Adds `spec` above the existing layers and returns its node. Returns null when the spec has no texture, or when this node is not ready yet: the spec is then built with the rest in `_ready()`.
+- `func built_layers() -> Array[Parallax2D]` — The layers built so far, farthest first. The array is a copy.
+- `func spec_of(layer: Parallax2D) -> ParallaxLayerSpec` — The spec a built layer came from, or null for a node this did not build.
+- `func cover_size() -> Vector2` — The view the layers cover: `view_size` when it is set, otherwise the viewport's visible size, or the project's configured window size before this node is in a tree.
+- `func copies_for(spec: ParallaxLayerSpec) -> int` — The `Parallax2D.repeat_times` that `spec` needs to cover `cover_size()` at `min_zoom`: the larger of the counts for the axes it repeats along, and 1 when it repeats along neither.
+
+## ParallaxLayerSpec
+
+`util/parallax_layer_spec.gd` · extends `Resource`
+
+One layer of a [`Parallax`](#parallax) background: what it shows, how far away it is, and whether it drifts on its own.
+
+A layer is data, so a background can live in a scene file, in a `.tres`, or be built in code:
+
+```gdscript
+var hills := ParallaxLayerSpec.new(preload("res://assets/textures/hills.png"), Vector2(0.5, 0.1))
+hills.offset = Vector2(0, 260)
+hills.fill_below = Color("161a2a")
+```
+
+Set `Resource.resource_name` to name the layer's node, which makes a scene tree or a failing test easier to read.
+
+### Properties
+
+- `@export var texture: Texture2D` — The image to tile. A spec with no texture builds no layer.
+- `@export var scroll_scale := Vector2(0.5, 0.5)` — How far the layer moves for each pixel the camera moves, per axis. 0 pins it to the screen, 1 moves it with the world, and anything between reads as distance: about 0.1 for far mountains, 0.5 for near hills. Above 1 is a foreground that passes in front of the world faster than it.
+- `@export var autoscroll := Vector2.ZERO` — Pixels per second the layer drifts by itself, with or without a camera: clouds, stars, fog. Drift only along an axis that repeats: along one that does not, the layer drifts away and never comes back.
+- `@export var offset := Vector2.ZERO` — Where the texture's top-left corner sits while the camera's view starts at the world origin. Along an axis that repeats it only shifts where the copies fall; along one that does not, it places the layer on screen.
+- `@export var scale := Vector2.ONE` — The drawn size of one texture pixel. A small texture drawn at 2 or 3 stays crisp under nearest filtering and keeps the generated file small.
+- `@export var modulate := Color.WHITE` — Tints the whole layer, the `fill_below` included.
+- `@export var repeat_x := true` — Tile the texture horizontally. Almost every layer wants this.
+- `@export var repeat_y := false` — Tile vertically as well, for a starfield or a pattern that fills the view rather than a horizon.
+- `@export var fill_below := Color(0.0, 0.0, 0.0, 0.0)` — Colour drawn under the texture for a full view height, so a horizon layer never shows its bottom edge when the camera looks lower than the art reaches. Usually the colour of the art's bottom row. Fully transparent draws nothing, and a layer that repeats vertically has no bottom to fill.
+
+### Methods
+
+- `ParallaxLayerSpec.new(image: Texture2D = null, scroll: Vector2 = Vector2(0.5, 0.5), drift: Vector2 = Vector2.ZERO)`
+- `func tile_size() -> Vector2` — The size of one copy on screen: the texture's size times `scale`. Zero without a texture.
+- `func repeat_size() -> Vector2` — The distance between copies on each axis, as `Parallax2D.repeat_size` takes it: the tile size along an axis that repeats and zero along one that does not. Anything else opens a seam or overlaps the copies.
+- `func has_fill() -> bool` — True when `fill_below` will draw: it is not transparent, there is a texture to fill under, and the layer has a bottom edge.
 
 ## Rng
 

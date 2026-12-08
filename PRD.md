@@ -63,12 +63,13 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [GODOTGO-008](features/features.yml) | Missions in constitution §1 | planned | [`docs/constitution.md`](docs/constitution.md) | §1.1 |
 | [GODOTGO-009](features/features.yml) | Shellkeep: a 3D dungeon crawl that teaches the command line | shipped | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | TBD |
 | [GODOTGO-010](features/features.yml) | Shellkeep as the engine for command-line dungeons, with a web build | planned | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | FR5 |
+| [GODOTGO-011](features/features.yml) | Parallax backgrounds | shipped | [`framework/addons/godotgo/util/parallax.gd`](framework/addons/godotgo/util/parallax.gd) · [`docs/framework.md`](docs/framework.md) | TBD |
 
 **Requirement → feature trace**
 
 | Requirement | Features |
 | --- | --- |
-| TBD | GODOTGO-001, GODOTGO-002, GODOTGO-004, GODOTGO-005, GODOTGO-006, GODOTGO-009 |
+| TBD | GODOTGO-001, GODOTGO-002, GODOTGO-004, GODOTGO-005, GODOTGO-006, GODOTGO-009, GODOTGO-011 |
 | FR2 | GODOTGO-003 |
 | FR1 | GODOTGO-003 |
 | FR4 | GODOTGO-007 |

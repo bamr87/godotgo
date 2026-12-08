@@ -1,4 +1,4 @@
-[gd_scene load_steps=14 format=3 uid="uid://ba7tgpfg16bee"]
+[gd_scene load_steps=24 format=3 uid="uid://ba7tgpfg16bee"]
 
 [ext_resource type="Script" path="res://scripts/level.gd" id="1_level"]
 [ext_resource type="PackedScene" uid="uid://rowresllguu2" path="res://scenes/hero.tscn" id="2_hero"]
@@ -12,9 +12,49 @@
 [ext_resource type="AudioStream" path="res://assets/audio/jump.wav" id="10_jump_sfx"]
 [ext_resource type="AudioStream" path="res://assets/audio/hurt.wav" id="11_hurt_sfx"]
 [ext_resource type="Script" path="res://scripts/moving_platform.gd" id="12_platform"]
+[ext_resource type="Script" uid="uid://2ofnh4401qwm" path="res://addons/godotgo/util/parallax.gd" id="13_parallax"]
+[ext_resource type="Script" uid="uid://dujcesju2v80y" path="res://addons/godotgo/util/parallax_layer_spec.gd" id="14_layer"]
+[ext_resource type="Texture2D" uid="uid://ddsur1hj3kd7" path="res://assets/textures/parallax/stars.png" id="15_stars"]
+[ext_resource type="Texture2D" uid="uid://ceklanu18cm7s" path="res://assets/textures/parallax/clouds.png" id="16_clouds"]
+[ext_resource type="Texture2D" uid="uid://crevahx62gsn4" path="res://assets/textures/parallax/mountains.png" id="17_mountains"]
+[ext_resource type="Texture2D" uid="uid://b7tfufk04cjxa" path="res://assets/textures/parallax/hills.png" id="18_hills"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_platform"]
 size = Vector2(96, 24)
+
+[sub_resource type="Resource" id="Resource_stars"]
+resource_name = "Stars"
+script = ExtResource("14_layer")
+texture = ExtResource("15_stars")
+scroll_scale = Vector2(0.05, 0)
+scale = Vector2(2, 2)
+
+[sub_resource type="Resource" id="Resource_clouds"]
+resource_name = "Clouds"
+script = ExtResource("14_layer")
+texture = ExtResource("16_clouds")
+scroll_scale = Vector2(0.12, 0)
+autoscroll = Vector2(-10, 0)
+offset = Vector2(0, 40)
+scale = Vector2(2, 2)
+
+[sub_resource type="Resource" id="Resource_mountains"]
+resource_name = "Mountains"
+script = ExtResource("14_layer")
+texture = ExtResource("17_mountains")
+scroll_scale = Vector2(0.25, 0.04)
+offset = Vector2(0, 150)
+scale = Vector2(2, 2)
+fill_below = Color(0.172549, 0.203922, 0.329412, 1)
+
+[sub_resource type="Resource" id="Resource_hills"]
+resource_name = "Hills"
+script = ExtResource("14_layer")
+texture = ExtResource("18_hills")
+scroll_scale = Vector2(0.5, 0.1)
+offset = Vector2(0, 236)
+scale = Vector2(2, 2)
+fill_below = Color(0.0901961, 0.109804, 0.176471, 1)
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_level")
@@ -34,6 +74,10 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 color = Color(0.11, 0.13, 0.2, 1)
+
+[node name="Parallax" type="Node2D" parent="."]
+script = ExtResource("13_parallax")
+layers = Array[ExtResource("14_layer")]([SubResource("Resource_stars"), SubResource("Resource_clouds"), SubResource("Resource_mountains"), SubResource("Resource_hills")])
 
 [node name="World" type="Node2D" parent="."]
 
