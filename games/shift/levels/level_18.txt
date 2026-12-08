@@ -1,0 +1,11 @@
+title: Turnstile
+par: 45
+solution: DDDLLLLDLUULURRRRDRUDDLLLDLLUULURRRRRRRULRRDD
+
+###########
+#....#*.@.#
+#....>....#
+#....#....#
+#.$.$<...*#
+#....#....#
+###########

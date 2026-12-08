@@ -1,40 +1,77 @@
 # Swarm
 
-> Top-down arena shooter: survive waves of drones with a pooled bullet system and deterministic spawns.
-
-Fly with **WASD**, aim with the mouse and hold the left button (or **Space**) to fire. Clear five waves to hold the arena; three hits and the hull is gone. **R** restarts.
+> Wave-survival roguelite arena shooter: ten waves, two bosses, and a build you draft one upgrade card at a time.
 
 ```bash
 tools/run.sh swarm          # play
-tools/check.sh swarm        # import, load and lint
-tools/test.sh swarm         # headless tests
-tools/smoke.sh swarm        # windowless boot
-tools/verify.sh swarm       # all three
+tools/verify.sh swarm       # check, lint, test and smoke
+tools/test.sh swarm boss    # only the suites or tests whose name matches
 ```
 
-## What it exercises
+## How it plays
 
-Swarm exists to put four pieces of the framework under load at once:
+You fly a ship in an arena bigger than the screen. Enemies arrive in squads, each squad from one direction, and a wave is over when every one of them is dead. Dead enemies leave green shards; fly near them and they come to you, and enough of them is a level. A level stops the fight and deals **three upgrade cards**. Pick one and the fight resumes with a different ship: faster, wider, sharper, or ringed with blades.
 
-| Framework piece | Where it is used |
+Kills in quick succession build a **chain**, and every five links add one to the score multiplier, up to x8. Getting hit breaks it.
+
+Wave 5 opens with the **Brood Mother** and wave 10 with the **Hive Core**. Each fights in phases that change as its health drops, and the Core's last phase is everything at once. Beat it and the arena is held; lose the hull first and it is not. Either way the run goes on a board of the five best.
+
+| Enemy | From wave | What it does |
+| --- | --- | --- |
+| Drone | 1 | Walks at you and bites. |
+| Mite | 2 | Tiny, fast, arrives in packs. |
+| Dart | 3 | Stalks to range, shudders, then crosses the gap in a straight line. Sidestep during the shudder. |
+| Spitter | 4 | Keeps its distance, circles, and fires. |
+| Brute | 6 | Slow and very hard to kill. |
+| Splitter | 7 | Bursts into three mites. |
+| Bomber | 8 | Runs at you and explodes, taking its neighbours with it. Shoot it while it is among friends. |
+
+The fifteen upgrades: Rapid Fire, Heavy Rounds, Split Shot, Piercing, Explosive Rounds, Critical, Rail Coils, Orbit Blade, Tail Gun, Pulse Nova, Magnet, Thrusters, Plating, Phase Dash and Field Repair. Each stacks to its own limit, and the cards a seed deals are the same every run.
+
+## Controls
+
+| | Keyboard and mouse | Gamepad |
+| --- | --- | --- |
+| Fly | `W` `A` `S` `D` or the arrows | Left stick or d-pad |
+| Aim | Mouse pointer | Right stick |
+| Fire | Hold left button or `Space` | Push the right stick, or `RT` / `RB` |
+| Dash (brief invulnerability) | `Shift` or right button | `LB`, `A` or `LT` |
+| Pick a card | Click it, or `1` `2` `3` | D-pad or stick, then `A` |
+| Pause | `Esc` or `P` | `Start` |
+| Restart | `R` | `Back` |
+
+`F3` toggles the framework's debug overlay.
+
+## What it is here to prove
+
+| Framework piece | Where it is on the critical path |
 | --- | --- |
-| `Session` | `scripts/game.gd` -- waves survived are objective progress, kills are score, the hull is the failure budget. |
-| `ObjectPool` | `scenes/main.tscn` `BulletPool` -- every shot is acquired, and released on a hit or at the arena edge. The pool's `max_size` is a hard ceiling on live bullets. |
-| `StateMachine` | `scripts/enemy.gd` -- `spawning`, `chase`, `attack`, `dead`, stepped from `_physics_process`. |
-| `Rng` | `scripts/wave_planner.gd` -- a wave is a pure function of the seed and the wave number, so a seed replays a run. |
+| `Session` | `scripts/game.gd`. Waves survived are objective progress, the hull is the failure budget, and a level-up is `pause()` and `resume()` with a choice in between. The combo, experience and the build live here too, so every rule is tested with no scene. |
+| `ObjectPool` | Three of them in `scenes/main.tscn`: player bullets, enemy bullets and experience shards, each with a hard ceiling. A boss pattern can only ever be as dense as its pool allows, and a full shard floor banks the experience instead of losing it. |
+| `StateMachine` | `scripts/enemy.gd` builds a different set of states for each behaviour (chase, lunge, ranged, bomb), and `scripts/boss.gd` makes a boss's phases its states. |
+| `Rng` | `scripts/wave_planner.gd` spends each wave's budget from a seed, so planning wave 7 directly gives the same answer as planning 1 to 7; `scripts/loadout.gd` deals the upgrade cards from one; the arena rolls crits from a third. |
+| `SaveSystem` | `scripts/score_store.gd`, the five best runs. |
+| `Shake` | Every hit, kill and explosion adds trauma to the arena's camera. |
+| `SoundBank` | All fifteen effects. There is not one bare `AudioStreamPlayer` in the project, and a test says so. |
+| `Fx` | Bursts on every death, popups for score and critical hits, a flash on every enemy hit, a punch on the combo counter. |
 
 ## Layout
 
 ```
-scenes/     main.tscn (the arena), ship.tscn, enemy.tscn, bullet.tscn, ui/hud.tscn
-scripts/    arena.gd, ship.gd, enemy.gd, bullet.gd, wave_planner.gd, game.gd, ui/hud.gd
-resources/  drone.tres and brute.tres, two EnemyStats instances
+scenes/     main.tscn (the arena), ship, enemy, boss, bullet, enemy_bullet, shard
+scripts/    game.gd        the session: waves, hull, combo, experience, card choices
+            loadout.gd     the build: stacks in, every number out; upgrades.gd is the catalogue
+            wave_planner.gd, score_store.gd
+            arena.gd       wires the scene to the session
+            ship.gd, enemy.gd, boss.gd, bullet.gd, enemy_bullet.gd, shard.gd
+            ui/            hud.gd, upgrade_cards.gd, screens.gd, ui_kit.gd (all built in code)
+resources/  nine EnemyStats: seven kinds and two bosses
 assets/     generated by `python3 tools/gen_assets.py swarm`
 tests/unit/ the headless suite
 ```
 
-Both enemy kinds share `scenes/enemy.tscn` and differ only by their `EnemyStats` resource, which is what lets `WavePlanner` compose a wave out of kind names without touching the scene tree.
+Every kind is one `EnemyStats` resource; the seven rank-and-file kinds share `scenes/enemy.tscn` and the two bosses share `scenes/boss.tscn`. The interface is built in code rather than laid out in scenes, so the look lives in `ui/ui_kit.gd`.
 
 Physics layers (`project.godot` `[layer_names]`): 1 `world`, 2 `player`, 3 `pickups`, 4 `triggers`, 5 `enemies`, 6 `player_bullets`, 7 `enemy_bullets`.
 
-The framework lives in `addons/godotgo`, symlinked to `framework/addons/godotgo`.
+How to add an enemy or an upgrade, and the rules a change must keep, are in [CONTRIBUTING.md](CONTRIBUTING.md). The framework lives in `addons/godotgo`, symlinked to `framework/addons/godotgo`.

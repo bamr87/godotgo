@@ -1,0 +1,11 @@
+title: Relay
+par: 48
+solution: DDDDRRRUULDLURURRRRRLLLLULLLDRRRRRURDURRDDLLULDD
+
+###########
+#@...#....#
+#.x..X...x#
+#..$.#....#
+#...$#...*#
+#....#*...#
+###########

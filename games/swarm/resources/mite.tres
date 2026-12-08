@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://d3fyp6pykae5i"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/mite.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"mite"
+display_name = "Mite"
+behaviour = &"chase"
+tint = Color(0.81, 0.91, 0.36, 1)
+radius = 9.0
+max_health = 1
+speed = 190.0
+acceleration = 1200.0
+attack_range = 24.0
+attack_damage = 1
+attack_cooldown = 0.9
+spawn_time = 0.5
+score_value = 10
+xp_value = 1

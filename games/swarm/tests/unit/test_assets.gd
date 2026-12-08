@@ -1,69 +1,115 @@
 extends GodotGoTest
-## Import pipeline and project wiring: the generated art and audio, the
-## autoload, the input map, the physics layer names and the hand-written uids.
+## The project's wiring: input bindings, physics layers, the roster and pools
+## the main scene is configured with, and the generated assets it loads.
+
+const MAIN_SCENE := preload("res://scenes/main.tscn")
+const PLAYED_ACTIONS: Array[StringName] = [
+	&"move_up", &"move_down", &"move_left", &"move_right", &"fire", &"dash", &"pause", &"restart"
+]
+const AIM_ACTIONS: Array[StringName] = [&"aim_up", &"aim_down", &"aim_left", &"aim_right"]
+const SOUNDS: Array[String] = [
+	"shoot",
+	"hit",
+	"kill",
+	"hurt",
+	"dash",
+	"xp",
+	"level",
+	"pick",
+	"wave",
+	"warn",
+	"spit",
+	"boom",
+	"nova",
+	"win",
+	"lose"
+]
 
 
-func test_generated_textures_import_at_their_authored_size() -> void:
-	var sizes := {"ship": 20, "drone": 18, "brute": 26, "bullet": 8, "spawn_ring": 28}
-	for name in sizes:
-		var texture := load("res://assets/textures/%s.png" % name) as Texture2D
-		assert_not_null(texture, name)
-		assert_eq(texture.get_size(), Vector2(sizes[name], sizes[name]), name)
+func test_every_action_is_bound_on_keyboard_or_mouse_and_on_a_gamepad() -> void:
+	for action in PLAYED_ACTIONS:
+		assert_true(InputMap.has_action(action), "no action %s" % action)
+		var desk := false
+		var pad := false
+		for event in InputMap.action_get_events(action):
+			desk = desk or event is InputEventKey or event is InputEventMouseButton
+			pad = pad or event is InputEventJoypadButton or event is InputEventJoypadMotion
+		assert_true(desk, "%s has no keyboard or mouse binding" % action)
+		assert_true(pad, "%s has no gamepad binding" % action)
 
 
-func test_generated_audio_imports_as_wav_streams() -> void:
-	for name in ["shoot", "hit", "wave"]:
-		var stream := load("res://assets/audio/%s.wav" % name)
-		assert_is(stream, AudioStreamWAV, name)
-		assert_true(stream.get_length() > 0.05, "%s has an audible length" % name)
+func test_the_right_stick_is_bound_to_the_four_aim_actions() -> void:
+	var axes := {}
+	for action in AIM_ACTIONS:
+		assert_true(InputMap.has_action(action), "no action %s" % action)
+		for event in InputMap.action_get_events(action):
+			var motion := event as InputEventJoypadMotion
+			assert_not_null(motion, "%s should be a stick axis" % action)
+			axes[[motion.axis, signf(motion.axis_value)]] = true
+	assert_eq(axes.size(), 4, "two axes, both directions")
+	for key: Array in axes:
+		assert_true(key[0] == JOY_AXIS_RIGHT_X or key[0] == JOY_AXIS_RIGHT_Y)
 
 
-func test_project_settings_declare_the_game_wiring() -> void:
-	assert_eq(ProjectSettings.get_setting("application/run/main_scene"), "res://scenes/main.tscn")
-	assert_eq(ProjectSettings.get_setting("autoload/Game"), "*res://scripts/game.gd")
-	assert_is(Game, Session, "the game's autoload extends the framework session")
-	assert_true(is_instance_valid(Game), "the autoload is instantiated")
+func test_the_physics_layers_are_named() -> void:
+	var names := ["world", "player", "pickups", "triggers", "enemies", "player_bullets"]
+	names.append("enemy_bullets")
+	for i in names.size():
+		assert_eq(
+			ProjectSettings.get_setting("layer_names/2d_physics/layer_%d" % (i + 1), ""), names[i]
+		)
 
 
-func test_the_input_map_covers_movement_and_firing() -> void:
-	for action in ["move_up", "move_down", "move_left", "move_right", "fire", "restart"]:
-		assert_true(InputMap.has_action(action), action)
-	var mouse_trigger := false
-	for event in InputMap.action_get_events(&"fire"):
-		mouse_trigger = mouse_trigger or event is InputEventMouseButton
-	assert_true(mouse_trigger, "the trigger is the left mouse button")
+func test_the_main_scene_carries_the_whole_roster_and_both_enemy_scenes() -> void:
+	var arena := MAIN_SCENE.instantiate() as Arena
+	var kinds: Array = []
+	for stats in arena.roster:
+		kinds.append(stats.kind)
+	for kind: StringName in WavePlanner.ROSTER:
+		assert_true(kinds.has(kind), "the roster is missing %s" % kind)
+	assert_true(kinds.has(WavePlanner.KIND_BROOD))
+	assert_true(kinds.has(WavePlanner.KIND_CORE))
+	assert_eq(kinds.size(), 9)
+	assert_not_null(arena.enemy_scene)
+	assert_not_null(arena.boss_scene)
+	assert_eq(arena.waves_to_survive, 10)
+	arena.free()
 
 
-func test_physics_layer_names_follow_the_workspace_convention() -> void:
-	var expected := [
-		"world", "player", "pickups", "triggers", "enemies", "player_bullets", "enemy_bullets"
-	]
-	for i in expected.size():
-		var key := "layer_names/2d_physics/layer_%d" % (i + 1)
-		assert_eq(ProjectSettings.get_setting(key), expected[i], key)
+func test_all_three_pools_are_prewarmed_and_capped() -> void:
+	var arena := MAIN_SCENE.instantiate() as Arena
+	for path: NodePath in [^"BulletPool", ^"EnemyBulletPool", ^"ShardPool"]:
+		var pool := arena.get_node(path) as ObjectPool
+		assert_not_null(pool, "%s is not an ObjectPool" % path)
+		assert_not_null(pool.scene)
+		assert_true(pool.initial_size >= 32, "%s is not prewarmed" % path)
+		assert_true(pool.max_size >= pool.initial_size, "%s has no ceiling" % path)
+	arena.free()
 
 
-func test_scenes_and_resources_carry_registered_uids() -> void:
-	for path in [
-		"res://scenes/main.tscn",
-		"res://scenes/ship.tscn",
-		"res://scenes/enemy.tscn",
-		"res://scenes/bullet.tscn",
-		"res://scenes/ui/hud.tscn",
-		"res://resources/drone.tres",
-		"res://resources/brute.tres"
-	]:
-		var id := ResourceLoader.get_resource_uid(path)
-		assert_ne(id, ResourceUID.INVALID_ID, "%s has a uid" % path)
-		assert_eq(ResourceUID.get_id_path(id), path)
+func test_the_fight_pauses_and_the_arena_does_not() -> void:
+	var arena := MAIN_SCENE.instantiate() as Arena
+	assert_eq(arena.process_mode, Node.PROCESS_MODE_ALWAYS)
+	assert_eq(arena.get_node(^"World").process_mode, Node.PROCESS_MODE_PAUSABLE)
+	arena.free()
 
 
-func test_the_stats_resources_load_with_their_art() -> void:
-	for stem in ["drone", "brute"]:
-		var stats := load("res://resources/%s.tres" % stem) as EnemyStats
-		assert_not_null(stats, stem)
-		assert_eq(stats.kind, StringName(stem))
-		assert_not_null(stats.texture, "%s texture" % stem)
-		assert_true(stats.max_health >= 1, stem)
-		assert_true(stats.score_value > 0, stem)
-		assert_true(stats.spawn_time > 0.0, "%s telegraphs before it is dangerous" % stem)
+func test_every_sound_the_arena_registers_is_on_disk() -> void:
+	for sound in SOUNDS:
+		var path := "res://assets/audio/%s.wav" % sound
+		assert_true(ResourceLoader.exists(path), "missing %s" % path)
+		assert_is(load(path), AudioStream)
+
+
+func test_sound_goes_through_a_bank_and_never_a_bare_player() -> void:
+	var arena := MAIN_SCENE.instantiate() as Arena
+	assert_is(arena.get_node(^"Sounds"), SoundBank)
+	var bare := arena.find_children("*", "AudioStreamPlayer", true, false)
+	bare.append_array(arena.find_children("*", "AudioStreamPlayer2D", true, false))
+	assert_eq(bare.size(), 0, "a bare player still sounding at a headless quit fails smoke")
+	arena.free()
+
+
+func test_the_textures_the_code_loads_by_path_exist() -> void:
+	for texture in ["floor", "stars_far", "stars_near", "blade", "blast", "nova", "pip_full"]:
+		assert_true(ResourceLoader.exists("res://assets/textures/%s.png" % texture), texture)

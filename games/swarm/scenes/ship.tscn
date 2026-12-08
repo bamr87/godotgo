@@ -1,10 +1,11 @@
-[gd_scene load_steps=4 format=3 uid="uid://crvgkb04t36sq"]
+[gd_scene load_steps=5 format=3 uid="uid://crvgkb04t36sq"]
 
 [ext_resource type="Script" path="res://scripts/ship.gd" id="1_ship"]
 [ext_resource type="Texture2D" path="res://assets/textures/ship.png" id="2_sprite"]
+[ext_resource type="Texture2D" path="res://assets/textures/flash.png" id="3_flash"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_ship"]
-radius = 9.0
+radius = 12.0
 
 [node name="Ship" type="CharacterBody2D"]
 motion_mode = 1
@@ -15,5 +16,12 @@ script = ExtResource("1_ship")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 shape = SubResource("CircleShape2D_ship")
 
+[node name="Blades" type="Node2D" parent="."]
+
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2_sprite")
+hframes = 2
+
+[node name="Muzzle" type="Sprite2D" parent="."]
+visible = false
+texture = ExtResource("3_flash")

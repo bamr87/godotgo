@@ -1,0 +1,11 @@
+title: Pillars
+par: 23
+solution: LLUULLUURRRLDDDURRDDLLL
+
+#######
+#..$.*#
+#.#.#.#
+#..$..#
+#.#.#.#
+#*...@#
+#######

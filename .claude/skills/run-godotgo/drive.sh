@@ -8,10 +8,14 @@
 #   .claude/skills/run-godotgo/drive.sh swarm 'press:fire:30,shot:shooting,state'
 #
 #   GODOTGO_DRIVE_HOST=1   run on the host with a real window instead of the
-#                          container (macOS: this opens a window you can watch)
+#                          container (this opens a window you can watch). The
+#                          pointer is never left captured, and a Wayland-only
+#                          session is detected.
+#   GODOTGO_DRIVE_SCENE=res://scenes/x.tscn   drive that scene, not the main one
+#   GODOTGO_DRIVE_TIMEOUT=60   seconds before a host run is killed (0: never)
 #
 # Steps are handed straight to driver.gd; see its header for the grammar:
-#   wait:N  press:ACTION:N  tap:ACTION  shot:NAME  state
+#   wait:N  press:ACTION:N  tap:ACTION  mouse:X:Y  click:X:Y  shot:NAME  state
 # Frame counts are PHYSICS frames, so 60 is one second of game time.
 #
 # By default everything happens inside the toolchain container under Xvfb with
@@ -42,11 +46,30 @@ mkdir -p "$out"
 # is passed as an absolute filesystem path. Godot's --script accepts that.
 driver_rel=".claude/skills/run-godotgo/driver.gd"
 
+scene_arg=()
+[ -n "${GODOTGO_DRIVE_SCENE:-}" ] && scene_arg=("--scene=$GODOTGO_DRIVE_SCENE")
+
 if [ "${GODOTGO_DRIVE_HOST:-0}" = "1" ]; then
 	echo "==> $proj on the host (a window will open)"
-	exec tools/godot.sh --path "$proj" --audio-driver Dummy \
+	# Godot tries X11 first and gives up if there is none; a session that only
+	# offers Wayland (a Flatpak sandbox, for one) has to be asked for by name.
+	display=()
+	if [ -z "${DISPLAY:-}" ] && [ -n "${WAYLAND_DISPLAY:-}" ]; then
+		display=(--display-driver wayland)
+	fi
+	case "$out" in /*) out_abs="$out" ;; *) out_abs="$GODOTGO_ROOT/$out" ;; esac
+	# A run that stalls leaves a window on somebody's desktop until it is killed,
+	# and a compositor that never presents the window stalls the engine's frame
+	# loop with it, so the run is put on a clock wherever `timeout` exists (macOS
+	# ships without one).
+	limit="${GODOTGO_DRIVE_TIMEOUT:-60}"
+	guard=()
+	if [ "$limit" != "0" ] && command -v timeout >/dev/null 2>&1; then
+		guard=(timeout "$limit")
+	fi
+	exec ${guard[@]+"${guard[@]}"} tools/godot.sh --path "$proj" --audio-driver Dummy ${display[@]+"${display[@]}"} \
 		--script "$GODOTGO_ROOT/$driver_rel" \
-		-- "--out=$GODOTGO_ROOT/$out" "--steps=$steps"
+		-- "--out=$out_abs" "--steps=$steps" --free-mouse ${scene_arg[@]+"${scene_arg[@]}"}
 fi
 
 echo "==> $proj in the container under Xvfb -> $out"
@@ -61,7 +84,7 @@ for i in \$(seq 1 25); do [ -e /tmp/.X11-unix/X99 ] && break; sleep 0.2; done
 export DISPLAY=:99
 export VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/lvp_icd.json
 godot --path '$proj' --audio-driver Dummy --script '/workspace/$driver_rel' \
-  -- '--out=/workspace/$out' '--steps=$steps'
+  -- '--out=/workspace/$out' '--steps=$steps' ${scene_arg[0]:+'${scene_arg[0]}'}
 " 2>&1 | grep -vE "^ (Container|Network) |^$"
 rc=${PIPESTATUS[0]}
 

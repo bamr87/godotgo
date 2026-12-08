@@ -1,0 +1,11 @@
+title: Bridge Crew
+par: 34
+solution: RRUULDLDRRRRURDLLLDDLULURRRRDRULUR
+
+#########
+#...#####
+#.$.#..*#
+#@$.o...#
+#.$.#..*#
+#...#####
+#########

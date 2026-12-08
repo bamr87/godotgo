@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="uid://dh83k7oxgkod1"]
+
+[ext_resource type="Script" path="res://scripts/entities/shot.gd" id="1_shot"]
+
+[node name="Shot" type="Area3D"]
+script = ExtResource("1_shot")

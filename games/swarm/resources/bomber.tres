@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="EnemyStats" load_steps=3 format=3 uid="uid://pe37la6ggnoy"]
+
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="1_stats"]
+[ext_resource type="Texture2D" path="res://assets/textures/bomber.png" id="2_texture"]
+
+[resource]
+script = ExtResource("1_stats")
+texture = ExtResource("2_texture")
+kind = &"bomber"
+display_name = "Bomber"
+behaviour = &"bomb"
+tint = Color(1, 0.42, 0.33, 1)
+radius = 14.0
+max_health = 3
+speed = 165.0
+acceleration = 700.0
+attack_range = 62.0
+attack_damage = 2
+spawn_time = 0.7
+score_value = 40
+xp_value = 2
+fuse_time = 0.6
+blast_radius = 96.0
+blast_damage = 6

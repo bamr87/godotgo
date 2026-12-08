@@ -1,110 +1,102 @@
-[gd_scene load_steps=15 format=3 uid="uid://c8ut054h8o36y"]
+[gd_scene load_steps=24 format=3 uid="uid://c8ut054h8o36y"]
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
-[ext_resource type="Resource" uid="uid://daxum3wl7wkkh" path="res://resources/drone.tres" id="2_drone"]
-[ext_resource type="Resource" uid="uid://j3wy1mqt6e6h" path="res://resources/brute.tres" id="3_brute"]
-[ext_resource type="PackedScene" uid="uid://crvgkb04t36sq" path="res://scenes/ship.tscn" id="4_ship"]
-[ext_resource type="PackedScene" uid="uid://bsbynhmrijcp" path="res://scenes/enemy.tscn" id="5_enemy"]
-[ext_resource type="PackedScene" uid="uid://dvch6yi81dq8y" path="res://scenes/bullet.tscn" id="6_bullet"]
-[ext_resource type="PackedScene" uid="uid://bwu2381rbsibs" path="res://scenes/ui/hud.tscn" id="7_hud"]
+[ext_resource type="PackedScene" uid="uid://crvgkb04t36sq" path="res://scenes/ship.tscn" id="2_ship"]
+[ext_resource type="PackedScene" uid="uid://bsbynhmrijcp" path="res://scenes/enemy.tscn" id="3_enemy"]
+[ext_resource type="PackedScene" uid="uid://oc35axmuydth" path="res://scenes/boss.tscn" id="4_boss"]
+[ext_resource type="PackedScene" uid="uid://dvch6yi81dq8y" path="res://scenes/bullet.tscn" id="5_bullet"]
+[ext_resource type="PackedScene" uid="uid://rbga23x81xo8" path="res://scenes/enemy_bullet.tscn" id="6_ebullet"]
+[ext_resource type="PackedScene" uid="uid://dpdsb18hw4snb" path="res://scenes/shard.tscn" id="7_shard"]
 [ext_resource type="Script" path="res://addons/godotgo/util/object_pool.gd" id="8_pool"]
-[ext_resource type="Script" path="res://addons/godotgo/ui/debug_overlay.gd" id="9_debug"]
-[ext_resource type="AudioStream" path="res://assets/audio/shoot.wav" id="10_shoot"]
-[ext_resource type="AudioStream" path="res://assets/audio/hit.wav" id="11_hit"]
-[ext_resource type="AudioStream" path="res://assets/audio/wave.wav" id="12_wave"]
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_h"]
-size = Vector2(960, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
-size = Vector2(16, 508)
+[ext_resource type="Script" path="res://addons/godotgo/util/sound_bank.gd" id="9_sounds"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="10_hud"]
+[ext_resource type="Script" path="res://scripts/ui/upgrade_cards.gd" id="11_cards"]
+[ext_resource type="Script" path="res://scripts/ui/screens.gd" id="12_screens"]
+[ext_resource type="Script" path="res://addons/godotgo/ui/debug_overlay.gd" id="13_debug"]
+[ext_resource type="Script" path="res://scripts/resources/enemy_stats.gd" id="14_stats"]
+[ext_resource type="Resource" uid="uid://daxum3wl7wkkh" path="res://resources/drone.tres" id="s_drone"]
+[ext_resource type="Resource" uid="uid://d3fyp6pykae5i" path="res://resources/mite.tres" id="s_mite"]
+[ext_resource type="Resource" uid="uid://hf1nluvjo6wh" path="res://resources/dart.tres" id="s_dart"]
+[ext_resource type="Resource" uid="uid://dj6mtpbbi0vl3" path="res://resources/spitter.tres" id="s_spitter"]
+[ext_resource type="Resource" uid="uid://j3wy1mqt6e6h" path="res://resources/brute.tres" id="s_brute"]
+[ext_resource type="Resource" uid="uid://cer0tuv1g7dj4" path="res://resources/splitter.tres" id="s_splitter"]
+[ext_resource type="Resource" uid="uid://pe37la6ggnoy" path="res://resources/bomber.tres" id="s_bomber"]
+[ext_resource type="Resource" uid="uid://bxkma6kgtqmgn" path="res://resources/brood.tres" id="s_brood"]
+[ext_resource type="Resource" uid="uid://xnix43pu62c1" path="res://resources/core.tres" id="s_core"]
 
 [node name="Main" type="Node2D"]
+process_mode = 3
 script = ExtResource("1_arena")
-waves_to_survive = 5
-wave_seed = 20260909
-base_enemies = 3
-enemies_per_wave = 2
-max_enemies_per_wave = 14
-wave_break = 1.6
-wall_thickness = 16.0
-spawn_inset = 20.0
-enemy_scene = ExtResource("5_enemy")
-drone_stats = ExtResource("2_drone")
-brute_stats = ExtResource("3_brute")
+enemy_scene = ExtResource("3_enemy")
+boss_scene = ExtResource("4_boss")
+roster = Array[ExtResource("14_stats")]([ExtResource("s_drone"), ExtResource("s_mite"), ExtResource("s_dart"), ExtResource("s_spitter"), ExtResource("s_brute"), ExtResource("s_splitter"), ExtResource("s_bomber"), ExtResource("s_brood"), ExtResource("s_core")])
 
-[node name="Background" type="ColorRect" parent="."]
-offset_right = 960.0
-offset_bottom = 540.0
-color = Color(0.18, 0.2, 0.27, 1)
+[node name="Backdrop" type="Node2D" parent="."]
+z_index = -20
 
-[node name="Floor" type="ColorRect" parent="."]
-offset_left = 16.0
-offset_top = 16.0
-offset_right = 944.0
-offset_bottom = 524.0
-color = Color(0.08, 0.09, 0.13, 1)
+[node name="World" type="Node2D" parent="."]
+process_mode = 1
 
-[node name="Walls" type="Node2D" parent="."]
+[node name="Floor" type="Node2D" parent="World"]
+z_index = -10
 
-[node name="Top" type="StaticBody2D" parent="Walls"]
-position = Vector2(480, 8)
-collision_layer = 1
-collision_mask = 0
+[node name="Walls" type="Node2D" parent="World"]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/Top"]
-shape = SubResource("RectangleShape2D_h")
+[node name="Shards" type="Node2D" parent="World"]
 
-[node name="Bottom" type="StaticBody2D" parent="Walls"]
-position = Vector2(480, 532)
-collision_layer = 1
-collision_mask = 0
+[node name="Enemies" type="Node2D" parent="World"]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/Bottom"]
-shape = SubResource("RectangleShape2D_h")
+[node name="Ship" parent="World" instance=ExtResource("2_ship")]
 
-[node name="Left" type="StaticBody2D" parent="Walls"]
-position = Vector2(8, 270)
-collision_layer = 1
-collision_mask = 0
+[node name="Bullets" type="Node2D" parent="World"]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/Left"]
-shape = SubResource("RectangleShape2D_v")
+[node name="EnemyBullets" type="Node2D" parent="World"]
+z_index = 2
 
-[node name="Right" type="StaticBody2D" parent="Walls"]
-position = Vector2(952, 270)
-collision_layer = 1
-collision_mask = 0
+[node name="Effects" type="Node2D" parent="World"]
+z_index = 5
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Walls/Right"]
-shape = SubResource("RectangleShape2D_v")
+[node name="Camera" type="Camera2D" parent="World"]
+ignore_rotation = false
+position_smoothing_enabled = true
+position_smoothing_speed = 9.0
 
-[node name="Bullets" type="Node2D" parent="."]
-
-[node name="Enemies" type="Node2D" parent="."]
+[node name="WaveTimer" type="Timer" parent="World"]
+one_shot = true
 
 [node name="BulletPool" type="Node" parent="."]
 script = ExtResource("8_pool")
-scene = ExtResource("6_bullet")
-initial_size = 16
-max_size = 48
+scene = ExtResource("5_bullet")
+initial_size = 48
+max_size = 160
 
-[node name="WaveTimer" type="Timer" parent="."]
-one_shot = true
+[node name="EnemyBulletPool" type="Node" parent="."]
+script = ExtResource("8_pool")
+scene = ExtResource("6_ebullet")
+initial_size = 64
+max_size = 220
 
-[node name="Ship" parent="." instance=ExtResource("4_ship")]
-position = Vector2(480, 270)
+[node name="ShardPool" type="Node" parent="."]
+script = ExtResource("8_pool")
+scene = ExtResource("7_shard")
+initial_size = 48
+max_size = 160
 
-[node name="HUD" parent="." instance=ExtResource("7_hud")]
+[node name="Sounds" type="Node" parent="."]
+script = ExtResource("9_sounds")
+voices = 10
 
-[node name="ShootSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("10_shoot")
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("10_hud")
 
-[node name="HitSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("11_hit")
+[node name="Cards" type="CanvasLayer" parent="."]
+layer = 5
+script = ExtResource("11_cards")
 
-[node name="WaveSound" type="AudioStreamPlayer" parent="."]
-stream = ExtResource("12_wave")
+[node name="Screens" type="CanvasLayer" parent="."]
+layer = 6
+script = ExtResource("12_screens")
 
 [node name="DebugOverlay" type="CanvasLayer" parent="."]
-script = ExtResource("9_debug")
+layer = 20
+script = ExtResource("13_debug")

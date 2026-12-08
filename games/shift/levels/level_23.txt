@@ -1,0 +1,11 @@
+title: Three Bins
+par: 51
+solution: DDRRRDRRULLLLDLUUURRRURRDLLDULLULDDDLDRURRRDRUUULUR
+
+#########
+#A..#..C#
+#.@...b.#
+##..#c.##
+#.....a.#
+#..B#...#
+#########

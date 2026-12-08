@@ -1,0 +1,24 @@
+name: Turret Room
+time: 60
+gold: 40
+silver: 20
+facing: north
+hazard_start: -8
+hazard_speed: 0.4
+hazard_delay: 2
+
+[height]
+11111
+11111
+11111
+11111
+11111
+11111
+
+[entities]
+..T.o
+.....
+.....
+.....
+.....
+G.S..
