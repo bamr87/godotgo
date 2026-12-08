@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.0](https://github.com/bamr87/godotgo/compare/v0.3.0...v0.4.0) (2026-12-08)
+
+
+### Added
+
+* **framework:** Parallax backgrounds built from data, used by leap and swarm ([015236b](https://github.com/bamr87/godotgo/commit/015236bb354be19b60531cee2b96676609b2a919))
+* **framework:** Parallax backgrounds built from data, used by leap and swarm ([9e520b8](https://github.com/bamr87/godotgo/commit/9e520b8738885e27ecd6ff3de3d0c4939c327d96))
+* **framework:** Shake, SoundBank, Fx and a fast-forward for tests ([8f111d5](https://github.com/bamr87/godotgo/commit/8f111d58edc673bf1b452b10fe9b335ef1da78bb))
+* **shellkeep:** a 3D dungeon crawl that teaches the command line ([0df7945](https://github.com/bamr87/godotgo/commit/0df7945c34c343e2a845a4094bda887d60680a94))
+
+
+### Fixed
+
+* **ci:** let Claude Code Review run for pull requests the claude app opens ([377fcf1](https://github.com/bamr87/godotgo/commit/377fcf1f69d1e741dff87514fbc33cd8b5c85b40))
+* **ci:** let Claude Code Review run for pull requests the claude app opens ([82b7623](https://github.com/bamr87/godotgo/commit/82b7623e313663b11c16b8807cac295c5dff8b7b))
+* **framework:** apply Parallax view_size and min_zoom changes after ready ([ced57e3](https://github.com/bamr87/godotgo/commit/ced57e376c4a1dd928cff4f79f5d4b4c7790e1da))
+* **framework:** count Parallax copies the way the renderer draws them ([e8b5424](https://github.com/bamr87/godotgo/commit/e8b54248a0de374acfd82d031f8cb16b71045298))
+* **framework:** make SaveSystem.store atomic so an interrupted save keeps the old one ([032ac04](https://github.com/bamr87/godotgo/commit/032ac0429dae7b847c6ca6240aef633dd263e38d))
+
 ## [0.3.0](https://github.com/bamr87/godotgo/compare/v0.2.0...v0.3.0) (2026-11-18)
 
 
