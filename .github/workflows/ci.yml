@@ -63,7 +63,12 @@ jobs:
           load: true
           tags: godotgo-tools:local
           cache-from: type=gha
-          cache-to: type=gha,mode=max
+          # One writer per run. Every leg builds the same image, and all of them
+          # exporting it wrote the same cache seven times in parallel (seven
+          # index-buildkit-*#1..#7 entries per run, ~20s each after a cache miss)
+          # and churned the repo's 10 GB cache. The first project's leg writes;
+          # the others only read.
+          cache-to: ${{ matrix.project == fromJson(needs.discover.outputs.projects)[0] && 'type=gha,mode=max' || '' }}
 
       - name: Verify
         run: tools/docker.sh verify ${{ matrix.project }}
