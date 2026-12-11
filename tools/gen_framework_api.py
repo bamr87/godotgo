@@ -93,7 +93,8 @@ def declaration(lines: list[str], start: int) -> tuple[str, int]:
         opener = first.rstrip()[-1]
         closer = {"{": "}", "[": "]", "(": ")"}.get(opener, "")
         return first.strip() + "…" + closer, end
-    return first.strip(), end
+    # A property with a setter or getter ends in the colon that opens its body.
+    return first.strip().rstrip(":"), end
 
 
 def parse(path: str) -> dict:

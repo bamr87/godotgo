@@ -110,7 +110,7 @@ What each sample game proves about the framework is in [docs/verification.md](do
 
 ## Framework and game code
 
-The framework's classes are `Session` (the round lifecycle; each game registers a subclass as the autoload **`Game`** and adds only its own vocabulary), `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `MaterialMakerLoader`, `DebugOverlay` and the `GodotGoTest` runner. Why each exists is [docs/framework.md](docs/framework.md); every member is in the generated [docs/reference/framework-api.md](docs/reference/framework-api.md); the `framework` skill is the quick summary. How a game is shaped is [docs/authoring-games.md](docs/authoring-games.md).
+The framework's classes are `Session` (the round lifecycle; each game registers a subclass as the autoload **`Game`** and adds only its own vocabulary), `SaveSystem`, `ObjectPool`, `StateMachine`, `Rng`, `TextGrid`, `Shake`, `SoundBank`, `Fx`, `Parallax`, `MaterialMakerLoader`, `DebugOverlay` and the `GodotGoTest` runner. Why each exists is [docs/framework.md](docs/framework.md); every member is in the generated [docs/reference/framework-api.md](docs/reference/framework-api.md); the `framework` skill is the quick summary. How a game is shaped is [docs/authoring-games.md](docs/authoring-games.md).
 
 - **Where code belongs:** in the framework if two games would otherwise write it and it can be tested without a scene; in the game otherwise. Changing the framework means updating `framework/tests/unit/` in the same edit, and `tools/verify.sh framework` is the gate. Do not weaken the framework to suit one game.
 - **Doc comments are the API reference.** Public framework members carry `##` doc comments; after changing one, run `python3 tools/gen_framework_api.py` and commit the result.

@@ -19,3 +19,4 @@ Controls: **A/D** move, **Space** jump, **R** restart.
 - **Feel.** `scripts/hero.gd` has acceleration, friction, air control, a heavier
 fall than rise, coyote time and jump buffering, all as `@export_range` tunables, all covered by tests that run real physics frames.
 - **`AnimatableBody2D`** for a platform that carries the hero, with its path asserted as pure maths rather than by watching it move.
+- **Parallax.** The night behind the level is the framework's `Parallax`, four `ParallaxLayerSpec`s written in `scenes/main.tscn`: stars and a moon all but pinned to the sky, clouds that drift on their own, mountains, then hills with pines. Each nearer layer scrolls faster with the camera, the mountains and hills move a little vertically too, and both are filled below their art, so a hero falling to the kill line never sees where the land ends. The layers are generated art (`tools/gen_assets.py`), drawn at twice their size.

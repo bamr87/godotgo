@@ -1,6 +1,6 @@
 ---
 name: framework
-description: Reference for the shared GodotGo framework API (Session, SaveSystem, ObjectPool, StateMachine, Rng, TextGrid, Shake, SoundBank, Fx, DebugOverlay, GodotGoTest). Use before writing gameplay code in any project, or when deciding whether something belongs in a game or in the framework.
+description: Reference for the shared GodotGo framework API (Session, SaveSystem, ObjectPool, StateMachine, Rng, TextGrid, Shake, SoundBank, Fx, Parallax, DebugOverlay, GodotGoTest). Use before writing gameplay code in any project, or when deciding whether something belongs in a game or in the framework.
 allowed-tools: Read Glob Grep
 ---
 
@@ -26,7 +26,7 @@ Two behaviours worth knowing: `objective_reached` fires exactly once per round, 
 
 ## SaveSystem (`core/save_system.gd`)
 
-Static, versioned JSON slots under `user://saves/`. `store(slot, dict)`, `fetch(slot, fallback)`, `has_slot`, `erase`, `slots()`, `sanitize`, `path_for`. A slot written by a newer schema version is refused rather than misread, and corrupt files fall back instead of raising.
+Static, versioned JSON slots under `user://saves/`. `store(slot, dict)`, `fetch(slot, fallback)`, `has_slot`, `erase`, `slots()`, `sanitize`, `path_for`. A slot written by a newer schema version is refused rather than misread, and corrupt files fall back instead of raising. `store` is atomic (scratch file, then rename), so an interrupted save keeps the previous one.
 
 ## ObjectPool (`util/object_pool.gd`)
 
@@ -55,6 +55,10 @@ A Node that plays named sounds on shared voices. `add(name, stream, volume_db)` 
 ## Fx (`util/fx.gd`)
 
 Static one-line feedback for 2D, each cleaning up after itself: `Fx.burst(parent, at, color, amount, speed, lifetime, size)`, `Fx.popup(parent, at, text, color, rise, lifetime, font_size)`, `Fx.punch(node, amount, duration)` and `Fx.flash(node, color, duration)`. `burst` and `popup` need a parent that is in the tree and return the node they added; `punch` and `flash` return the tween and always settle back at the node's resting scale and colour.
+
+## Parallax (`util/parallax.gd`, `util/parallax_layer_spec.gd`)
+
+A Node2D that builds a layered scrolling background from data. Each `ParallaxLayerSpec` (a Resource) is `texture`, `scroll_scale` (0 pinned to the screen, 1 moves with the world; far layers small), `autoscroll` (drift in px/s; give it only along a repeating axis, since along any other the layer drifts away for good), `offset`, `scale`, `modulate`, `repeat_x`/`repeat_y` and `fill_below` (a colour band under a horizon so a low camera never sees its edge). `ParallaxLayerSpec.new(texture, scroll, drift)`; `resource_name` names the built node. Set `Parallax.layers` farthest first and it builds one `Parallax2D` each in `_ready`, with `repeat_size` equal to the drawn tile and `repeat_times` from `copies_needed(tile, view, zoom)` for its `view_size` (default: the viewport) at `min_zoom`. `build()`, `add_layer(spec)`, `built_layers()`, `spec_of(layer)`, `cover_size()`, `copies_for(spec)`. Place it in the world (not under a `CanvasLayer`) before the level; with no camera only `autoscroll` moves it. Never centre the layer sprite yourself: the copy count assumes the texture starts at the node's origin. `repeat_times = n` draws `ceil(n/2)` copies ahead of the original and `floor(n/2)` behind, so set it from `copies_needed`, never by hand.
 
 ## DebugOverlay (`ui/debug_overlay.gd`)
 

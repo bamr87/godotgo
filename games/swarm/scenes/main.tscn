@@ -1,4 +1,4 @@
-[gd_scene load_steps=15 format=3 uid="uid://c8ut054h8o36y"]
+[gd_scene load_steps=21 format=3 uid="uid://c8ut054h8o36y"]
 
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
 [ext_resource type="Resource" uid="uid://daxum3wl7wkkh" path="res://resources/drone.tres" id="2_drone"]
@@ -12,12 +12,34 @@
 [ext_resource type="AudioStream" path="res://assets/audio/shoot.wav" id="10_shoot"]
 [ext_resource type="AudioStream" path="res://assets/audio/hit.wav" id="11_hit"]
 [ext_resource type="AudioStream" path="res://assets/audio/wave.wav" id="12_wave"]
+[ext_resource type="Script" uid="uid://2ofnh4401qwm" path="res://addons/godotgo/util/parallax.gd" id="13_parallax"]
+[ext_resource type="Script" uid="uid://dujcesju2v80y" path="res://addons/godotgo/util/parallax_layer_spec.gd" id="14_layer"]
+[ext_resource type="Texture2D" uid="uid://conqv8vjextln" path="res://assets/textures/parallax/stars_far.png" id="15_stars_far"]
+[ext_resource type="Texture2D" uid="uid://cuxdpn0urv3bp" path="res://assets/textures/parallax/stars_near.png" id="16_stars_near"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_h"]
 size = Vector2(960, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_v"]
 size = Vector2(16, 508)
+
+[sub_resource type="Resource" id="Resource_stars_far"]
+resource_name = "FarStars"
+script = ExtResource("14_layer")
+texture = ExtResource("15_stars_far")
+scroll_scale = Vector2(0.2, 0.2)
+autoscroll = Vector2(-3, 7)
+scale = Vector2(2, 2)
+repeat_y = true
+
+[sub_resource type="Resource" id="Resource_stars_near"]
+resource_name = "NearStars"
+script = ExtResource("14_layer")
+texture = ExtResource("16_stars_near")
+scroll_scale = Vector2(0.4, 0.4)
+autoscroll = Vector2(-8, 18)
+scale = Vector2(2, 2)
+repeat_y = true
 
 [node name="Main" type="Node2D"]
 script = ExtResource("1_arena")
@@ -43,7 +65,12 @@ offset_left = 16.0
 offset_top = 16.0
 offset_right = 944.0
 offset_bottom = 524.0
+clip_children = 2
 color = Color(0.08, 0.09, 0.13, 1)
+
+[node name="Parallax" type="Node2D" parent="Floor"]
+script = ExtResource("13_parallax")
+layers = Array[ExtResource("14_layer")]([SubResource("Resource_stars_far"), SubResource("Resource_stars_near")])
 
 [node name="Walls" type="Node2D" parent="."]
 

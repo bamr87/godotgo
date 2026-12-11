@@ -9,6 +9,11 @@ func test_generated_textures_import_at_their_authored_size() -> void:
 		var texture := load("res://assets/textures/%s.png" % name) as Texture2D
 		assert_not_null(texture, name)
 		assert_eq(texture.get_size(), Vector2(sizes[name], sizes[name]), name)
+	var layers := {"stars_far": Vector2(240, 135), "stars_near": Vector2(200, 120)}
+	for name in layers:
+		var texture := load("res://assets/textures/parallax/%s.png" % name) as Texture2D
+		assert_not_null(texture, name)
+		assert_eq(texture.get_size(), layers[name], name)
 
 
 func test_generated_audio_imports_as_wav_streams() -> void:

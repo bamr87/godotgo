@@ -325,3 +325,18 @@ func test_spawning_into_a_live_wave_keeps_the_counter_honest() -> void:
 	_arena.spawn_enemy(WavePlanner.KIND_DRONE, Vector2(300, 300))
 	assert_eq(Game.enemies_left, before + 1, "an extra enemy joins the wave")
 	assert_eq(_arena.enemies().size(), Game.enemies_left, "field and counter agree")
+
+
+func test_the_starfield_drifts_across_the_floor_and_stops_at_the_walls() -> void:
+	var floor_rect := _arena.get_node(^"Floor") as ColorRect
+	assert_eq(floor_rect.clip_children, CanvasItem.CLIP_CHILDREN_AND_DRAW, "no stars on the walls")
+	var parallax := floor_rect.get_node(^"Parallax") as Parallax
+	var layers := parallax.built_layers()
+	assert_eq(layers.size(), 2, "a far field and a near one")
+	for layer in layers:
+		assert_true(layer.repeat_size.x > 0.0 and layer.repeat_size.y > 0.0, "tiles both ways")
+		assert_ne(layer.autoscroll, Vector2.ZERO, "%s drifts with no camera" % layer.name)
+	assert_true(
+		layers[1].autoscroll.length() > layers[0].autoscroll.length(),
+		"near stars pass faster than far ones, which is what reads as depth"
+	)
