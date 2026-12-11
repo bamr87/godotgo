@@ -1,0 +1,30 @@
+# The retro pixel-art studio toolkit, pinned. tools/install_studio.sh reads this.
+#
+# One row per tool, tab-separated. Every row carries the SHA-256 the download
+# must match; an install with no checksum is refused. Where the upstream release
+# publishes a digest (GitHub's asset digest) that is the value here. ldtk, love
+# and ldtk-importer publish none, so theirs were recorded from a first download
+# on 2026-11-13 and are trust-on-first-use.
+#
+# kind:  appimage      an AppImage, extracted so it runs without FUSE or a sandbox
+#        zip-appimage  a zip holding a single AppImage
+#        tar | zip     an archive; entry is the executable inside it
+#        wheel         a Python wheel, installed into its own venv; entry is the command
+#        addon         a Godot addon zip; entry is the addon directory inside it. Lands
+#                      in vendor/ and is copied into a game by tools/studio.sh addon
+#
+# To bump a tool: change version, url and sha256 together, then
+#   tools/install_studio.sh --force <name> && tools/studio.sh doctor
+#
+# name	version	kind	role	license	sha256	url	entry
+pixelorama	1.2.4	tar	pixel art	MIT	692473e44fe90ea02de49048343d6b3cb86749b7beb166286dbc3a308c568e0b	https://github.com/Orama-Interactive/Pixelorama/releases/download/v1.2.4/Pixelorama-Linux-64bit.tar.gz	Pixelorama.x86_64
+libresprite	1.3	appimage	pixel art and animation	GPL-2.0	fd90bddda8135fe00f4a9a9c8c9ebd48f9b07e8782ab269be5c9efb1a851af30	https://github.com/LibreSprite/LibreSprite/releases/download/v1.3/libresprite-v1.3-linux-x86_64.AppImage	AppRun
+ldtk	1.5.3	zip-appimage	level design	MIT	8bb1c870ab35d2cadfbf08a119d3049e7986a2a80558d2610babc67fcd502566	https://github.com/deepnight/ldtk/releases/download/v1.5.3/ubuntu-distribution.zip	AppRun
+tiled	1.12.2	appimage	tile maps	GPL-2.0	5e0edbff61314f41af3c72c21ec006b363cf12047cc9cfb5bbd63a98bca3721c	https://github.com/mapeditor/tiled/releases/download/v1.12.2/Tiled-1.12.2_Linux_x86_64.AppImage	AppRun
+furnace	0.6.8.3	appimage	chiptune music	GPL-2.0	acb05c21a6a41bf8ca4ed10eb13c049b0baba27352cd15c4e7f6fbd911c2b69e	https://github.com/tildearrow/furnace/releases/download/v0.6.8.3/Furnace-0.6.8.3-x86_64.AppImage	AppRun
+rfxgen	5.0	zip	retro sound effects	Zlib	e53dda7caab55d7b42568a1abf2e608631dce7f6d539070ece17595ce8d2f77c	https://github.com/raysan5/rfxgen/releases/download/5.0/rfxgen_v5.0_linux_x64.zip	rfxgen
+love	11.5	appimage	engine: LÖVE (Lua 2D)	Zlib	65a673406431eff7167a15a032bf7a2e4ba50108e091eb7b176465831f9b5e00	https://github.com/love2d/love/releases/download/11.5/love-11.5-x86_64.AppImage	AppRun
+tic80	1.4.1	zip	engine: TIC-80 fantasy console	MIT	c46ea4fee2ca2dd1848fb7584f86717b22c448746b744ab19558ae78483c29bb	https://github.com/nesbox/TIC-80/releases/download/v1.4.1/tic80-v1.4-linux.zip	tic80
+pyxel	3.0.1	wheel	engine: Pyxel (Python retro)	MIT	bc750bd8bac3c6bd7200f0cc16d674689f1872060ca37dbe1f4a68b7f46296af	https://github.com/kitao/pyxel/releases/download/v3.0.1/pyxel-3.0.1-cp311-abi3-manylinux_2_28_x86_64.whl	pyxel
+yati	2.2.9	addon	Godot importer: Tiled .tmx/.tsx	MIT	5bf345834941055a11fbf5ffdbaeaca56072f9e1942327b440c08f9a4405a789	https://github.com/Kiamo2/YATI/releases/download/v2.2.10/v2.2.9-gdscript.zip	addons/YATI
+ldtk-importer	2.0.1	addon	Godot importer: LDtk .ldtk	MIT	385ad2c91b6c773a3a25c71b807c638de872a9819190274b6b4b8dd5046fdb50	https://github.com/heygleeson/godot-ldtk-importer/releases/download/2.0.1/ldtk-importer_v2_0_1.zip	2.0.1/ldtk-importer
