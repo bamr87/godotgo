@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="20" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="7">
+ <tileset firstgid="1" name="terrain" tilewidth="16" tileheight="16" tilecount="5" columns="5">
+  <grid orientation="orthogonal" width="0" height="0"/>
+  <image source="../assets/tiles/terrain.png" width="80" height="16"/>
+ </tileset>
+ <tileset firstgid="6" name="props" tilewidth="16" tileheight="16" tilecount="64" columns="8">
+  <grid orientation="orthogonal" width="0" height="0"/>
+  <image source="../assets/tiles/props.png" width="128" height="128"/>
+ </tileset>
+ <layer id="1" name="ground" width="20" height="11">
+  <data encoding="base64" compression="zlib">
+   eJxjYmBgYETDTBSIUap/pJvJTGVMrP3MVPYnKXYTYyYzCXYTG87EqCPWLnTzcKkDABEuATY=
+  </data>
+ </layer>
+ <layer id="2" name="solid" width="20" height="11">
+  <data encoding="base64" compression="zlib">
+   eJxjYWBgYKEyJgewImEYGM7mYQMj3TxK0xKt3EdNDAAZUgEq
+  </data>
+ </layer>
+ <layer id="3" name="props" width="20" height="11">
+  <data encoding="base64" compression="zlib">
+   eJxjYBg6gA2LGAeVzKaWOYMVYAu7gQKcFOhlp5orBgYAAFQUAC0=
+  </data>
+ </layer>
+ <objectgroup id="4" name="entities">
+  <object id="1" name="player" type="player" x="40" y="56">
+   <point/>
+  </object>
+  <object id="2" name="gem" type="gem" x="88" y="104">
+   <point/>
+  </object>
+  <object id="3" name="gem" type="gem" x="280" y="88">
+   <point/>
+  </object>
+  <object id="4" name="gem" type="gem" x="200" y="40">
+   <point/>
+  </object>
+  <object id="5" name="slime" type="slime" x="152" y="56">
+   <point/>
+  </object>
+  <object id="6" name="slime" type="slime" x="232" y="120">
+   <point/>
+  </object>
+ </objectgroup>
+</map>

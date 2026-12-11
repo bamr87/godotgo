@@ -1,0 +1,8 @@
+Vendored by tools/studio.sh addon from the release pinned in tools/studio-tools.tsv.
+Do not edit: re-run tools/studio.sh addon yati gem-grove to update it.
+
+name:    yati
+version: 2.2.9
+license: MIT
+source:  https://github.com/Kiamo2/YATI/releases/download/v2.2.10/v2.2.9-gdscript.zip
+sha256:  5bf345834941055a11fbf5ffdbaeaca56072f9e1942327b440c08f9a4405a789

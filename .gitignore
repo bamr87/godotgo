@@ -37,3 +37,8 @@ vendor/
 /framework/addons/godot_ai
 /games/*/addons/godot_ai
 /templates/*/addons/godot_ai
+
+# Per-machine leftovers of the art pipeline: the Godot run log and TIC-80's
+# local config folder. The exported art next to them stays committed.
+/games/*/art/run.log
+/games/*/art/tic80/.local/

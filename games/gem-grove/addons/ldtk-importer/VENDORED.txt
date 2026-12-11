@@ -1,0 +1,8 @@
+Vendored by tools/studio.sh addon from the release pinned in tools/studio-tools.tsv.
+Do not edit: re-run tools/studio.sh addon ldtk-importer gem-grove to update it.
+
+name:    ldtk-importer
+version: 2.0.1
+license: MIT
+source:  https://github.com/heygleeson/godot-ldtk-importer/releases/download/2.0.1/ldtk-importer_v2_0_1.zip
+sha256:  385ad2c91b6c773a3a25c71b807c638de872a9819190274b6b4b8dd5046fdb50

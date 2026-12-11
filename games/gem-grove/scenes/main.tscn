@@ -1,0 +1,37 @@
+[gd_scene load_steps=6 format=3 uid="uid://dfu4flit8o5mp"]
+
+[ext_resource type="Script" path="res://scripts/main.gd" id="1_main"]
+[ext_resource type="PackedScene" uid="uid://bax2b6cgy80bq" path="res://scenes/ui/hud.tscn" id="2_hud"]
+[ext_resource type="Script" path="res://addons/godotgo/ui/debug_overlay.gd" id="3_debug"]
+[ext_resource type="Script" path="res://scripts/player.gd" id="4_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(10, 8)
+
+[node name="Main" type="Node2D"]
+script = ExtResource("1_main")
+goal = 3
+time_limit = 0.0
+
+[node name="Background" type="ColorRect" parent="."]
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 360.0
+offset_bottom = 240.0
+color = Color(0.11, 0.1, 0.16, 1)
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(160, 100)
+collision_layer = 2
+collision_mask = 1
+motion_mode = 1
+script = ExtResource("4_player")
+
+[node name="Collision" type="CollisionShape2D" parent="Player"]
+position = Vector2(0, 3)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="HUD" parent="." instance=ExtResource("2_hud")]
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("3_debug")
