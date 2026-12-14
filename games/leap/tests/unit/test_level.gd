@@ -108,6 +108,7 @@ func test_timeout_loses_the_round() -> void:
 	Game.time_left = 0.05
 	await physics_frames(6)
 	assert_eq(Game.state, Session.State.LOST)
+	assert_eq(_level.hud.message_text(), HUD.loss_message(Session.REASON_TIME))
 
 
 func test_restart_without_a_current_scene_only_resets() -> void:

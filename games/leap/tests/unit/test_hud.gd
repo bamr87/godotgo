@@ -30,6 +30,19 @@ func test_messages_per_state() -> void:
 	assert_true(HUD.message_for(Session.State.LOST).contains("R"))
 
 
+func test_the_loss_line_names_what_ended_the_round() -> void:
+	assert_eq(HUD.loss_message(Session.REASON_DEATH), HUD.message_for(Session.State.LOST))
+	assert_true(HUD.loss_message(Session.REASON_TIME).contains("Time"))
+	assert_false(HUD.loss_message(Session.REASON_TIME).contains("lives"))
+	assert_true(HUD.loss_message(Session.REASON_TIME).contains("R"))
+
+
+func test_running_out_of_time_does_not_claim_the_lives_ran_out() -> void:
+	Game.start(1, 30.0)
+	Game.lose(Session.REASON_TIME)
+	assert_eq(_hud.message_text(), HUD.loss_message(Session.REASON_TIME))
+
+
 func test_labels_follow_the_session() -> void:
 	Game.start(3, 45.0)
 	assert_eq(_hud.coins_text(), "Coins 0 / 3")
