@@ -21,6 +21,7 @@ var _target_met := false
 @onready var _score_label: Label = %ScoreLabel
 @onready var _cleared_label: Label = %ClearedLabel
 @onready var _pops_label: Label = %PopsLabel
+@onready var _preview_label: Label = %PreviewLabel
 @onready var _best_label: Label = %BestLabel
 @onready var _message_label: Label = %MessageLabel
 
@@ -56,6 +57,14 @@ func set_best(score: int, biggest_pop: int, has_record: bool, perfect: bool) -> 
 	_best_label.text = "Best %d, group %d%s" % [score, biggest_pop, mark]
 
 
+## Shows what popping a group of [param count] tiles would pay, so the choice
+## the scoring rule is built around -- spend this group now, or grow it first --
+## is made with the price in view. Anything under [constant Board.MIN_GROUP]
+## blanks the line, because that group cannot be taken at all.
+func set_preview(count: int) -> void:
+	_preview_label.text = preview_for(count)
+
+
 ## Width of the column the HUD occupies. The board is laid out clear of this, and
 ## the status line wraps inside it rather than running out across the tiles.
 func panel_width() -> float:
@@ -80,6 +89,10 @@ func cleared_text() -> String:
 
 func pops_text() -> String:
 	return _pops_label.text
+
+
+func preview_text() -> String:
+	return _preview_label.text
 
 
 func best_text() -> String:
@@ -110,6 +123,16 @@ static func message_for(state: Session.State, met: bool) -> String:
 		Session.State.LOST:
 			return "Stuck below the target. Press R to retry."
 	return ""
+
+
+## Preview line for a group of [param count] tiles, as "Group of 6: +30", or an
+## empty string for a group that cannot be popped. The price comes from
+## [code]Game.score_for[/code], the same rule that pays out, so the preview can
+## never promise a different figure than the pop delivers.
+static func preview_for(count: int) -> String:
+	if count < Board.MIN_GROUP:
+		return ""
+	return "Group of %d: +%d" % [count, Game.score_for(count)]
 
 
 func _on_score_changed(score: int) -> void:

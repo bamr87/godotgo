@@ -89,3 +89,14 @@ func test_restarting_without_leaving_play_still_forgets_the_target() -> void:
 	Game.start(4, 0.0)
 	assert_false(_hud.target_met())
 	assert_true(_hud.message_text().contains("two or more"))
+
+
+func test_the_preview_prices_a_group_by_the_rule_that_pays_it() -> void:
+	assert_eq(HUD.preview_for(6), "Group of 6: +30")
+	assert_eq(HUD.preview_for(Board.MIN_GROUP), "Group of 2: +%d" % Game.score_for(2))
+	assert_eq(HUD.preview_for(1), "", "a lone tile cannot be popped, so it has no price")
+	assert_eq(HUD.preview_for(0), "")
+	_hud.set_preview(4)
+	assert_eq(_hud.preview_text(), "Group of 4: +12")
+	_hud.set_preview(0)
+	assert_eq(_hud.preview_text(), "", "and the line blanks when nothing is offered")

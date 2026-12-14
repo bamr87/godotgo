@@ -64,6 +64,7 @@ func _process(_delta: float) -> void:
 		board_view.highlight_group(cursor)
 	else:
 		board_view.clear_highlight()
+	hud.set_preview(preview_count())
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -152,6 +153,17 @@ func try_pop(cell: Vector2i) -> int:
 	if board.is_stuck():
 		Game.finish_board(board.is_empty(), board.remaining())
 	return count
+
+
+## Tiles a pop at the [member cursor] would take right now, or 0 when it would
+## be refused: the round is over, the view is still animating, or the group is
+## under [constant Board.MIN_GROUP]. It answers exactly as [method try_pop] would,
+## so the HUD's preview and the highlight never offer a pop that cannot happen.
+func preview_count() -> int:
+	if board == null or not Game.is_playing() or not board_view.is_idle():
+		return 0
+	var count := board.group_at(cursor).size()
+	return count if count >= Board.MIN_GROUP else 0
 
 
 ## Rebuilds the open level and starts over on it.

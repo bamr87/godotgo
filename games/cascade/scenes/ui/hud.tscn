@@ -50,6 +50,11 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 16
 text = "Pops 0 - best group 0"
 
+[node name="PreviewLabel" type="Label" parent="Margin/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+
 [node name="BestLabel" type="Label" parent="Margin/VBox"]
 unique_name_in_owner = true
 layout_mode = 2
