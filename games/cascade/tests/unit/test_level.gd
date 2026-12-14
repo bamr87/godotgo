@@ -117,6 +117,32 @@ func test_a_second_pop_is_refused_until_the_board_settles() -> void:
 	assert_true(_level.try_pop(first_poppable()) > 0, "and accepted once it lands")
 
 
+func test_the_preview_promises_exactly_what_the_pop_pays() -> void:
+	var cell := first_poppable()
+	_level.move_cursor_to(cell)
+	var promised := _level.preview_count()
+	assert_eq(promised, _level.board.group_at(cell).size())
+	await tree.process_frame
+	assert_eq(_level.hud.preview_text(), HUD.preview_for(promised), "the HUD shows it")
+	assert_eq(_level.try_pop(cell), promised, "the pop takes the tiles it promised")
+	assert_eq(Game.score, Game.score_for(promised), "and pays the price it showed")
+
+
+func test_the_preview_offers_nothing_the_pop_would_refuse() -> void:
+	_level.move_cursor_to(first_poppable())
+	_level.try_pop(_level.cursor)
+	assert_eq(_level.preview_count(), 0, "not while the board is still moving")
+	await tree.process_frame
+	assert_eq(_level.hud.preview_text(), "")
+	_level.board_view.finish_animation()
+	play_out()
+	assert_true(Game.is_over())
+	for y in _level.board.size.y:
+		for x in _level.board.size.x:
+			_level.move_cursor_to(Vector2i(x, y))
+			assert_eq(_level.preview_count(), 0, "nor once the round has ended")
+
+
 func test_popping_nothing_changes_nothing() -> void:
 	assert_eq(_level.try_pop(Vector2i(-1, -1)), 0, "off the board")
 	assert_eq(_level.try_pop(Vector2i(999, 999)), 0)
