@@ -17,6 +17,7 @@ func _ready() -> void:
 	Game.time_changed.connect(_on_time_changed)
 	Game.state_changed.connect(_on_state_changed)
 	Game.life_lost.connect(_on_life_lost)
+	Game.lost.connect(_on_lost)
 	_on_progress_changed(Game.progress, Game.goal)
 	_on_score_changed(Game.score)
 	_on_time_changed(Game.time_left)
@@ -74,6 +75,14 @@ static func message_for(state: Session.State) -> String:
 	return ""
 
 
+## Status line for a lost round, by the reason [method Session.lose] gave: a
+## round can end on the clock as well as on the last life.
+static func loss_message(reason: String) -> String:
+	if reason == Session.REASON_TIME:
+		return "Time's up. Press R to retry."
+	return message_for(Session.State.LOST)
+
+
 func _on_progress_changed(progress: int, goal: int) -> void:
 	_coins_label.text = "Coins %d / %d" % [progress, goal]
 
@@ -92,3 +101,9 @@ func _on_time_changed(time_left: float) -> void:
 
 func _on_state_changed(state: Session.State) -> void:
 	_message_label.text = message_for(state)
+
+
+# [signal Session.state_changed] fires before [signal Session.lost], so this
+# replaces the generic loss line with the reason-specific one.
+func _on_lost(reason: String) -> void:
+	_message_label.text = loss_message(reason)
