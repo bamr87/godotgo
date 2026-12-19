@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/bamr87/godotgo/compare/v0.4.0...v0.4.1) (2026-12-11)
+
+
+### Fixed
+
+* **shellkeep:** count only output that reaches the screen as seen ([58987cb](https://github.com/bamr87/godotgo/commit/58987cbe46ef27765fe9ed3d566d58b50b3a3e91))
+
 ## [0.4.0](https://github.com/bamr87/godotgo/compare/v0.3.0...v0.4.0) (2026-12-08)
 
 
