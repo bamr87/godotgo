@@ -13,3 +13,4 @@ The append-only log of changes to [the constitution](../constitution.md). Proces
 | --- | --- | --- | --- |
 | [0001](0001-ratify-constitution.md) | Ratify the constitution | ratified on merge | whole constitution |
 | [0002](0002-mission-statement.md) | Missions | proposed | constitution §1; PRD §1.1; GODOTGO-008 |
+| [0003](0003-authored-and-ai-assets.md) | Allow authored and AI-generated art in games | proposed | §2; PRD non-goals, FR4 |

@@ -2,7 +2,7 @@
 # Scaffold a new Godot game in games/<slug> from templates/<template>.
 #
 # Usage: tools/new_game.sh <slug> [--title "Nice Name"] [--desc "One line"]
-#                                 [--template blank]
+#                                 [--template blank|pixel]
 #
 # The new project is wired to the shared framework (addons/godotgo is symlinked
 # to framework/addons/godotgo), gets fresh resource UIDs, and is verified with

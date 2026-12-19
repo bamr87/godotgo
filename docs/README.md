@@ -28,6 +28,7 @@ New to the workspace? Read [authoring-games.md](authoring-games.md) to build a g
 | [`docs/constitution.md`](constitution.md) | The rules every change to this repo must satisfy, whoever makes it — a human or an AI agent. Agents read this before [AGENTS.md](../AGENTS.md) conventions, the [PRD](../PRD.md), or the [feature catalog](../features/features.yml). Ratified… |
 | [`docs/framework.md`](framework.md) | Why each piece of the shared `addons/godotgo` framework exists, how a game uses it, and the behaviours that are easy to trip over; the member-by-member API is generated separately. |
 | [`docs/material-maker.md`](material-maker.md) | How to install Material Maker, author a material and export it headlessly through Docker into a game's `materials/` folder for Godot 4. |
+| [`docs/retro-studio.md`](retro-studio.md) | The pinned toolkit for retro pixel-art games: what each tool is for, how it is installed and verified, the pixel template, and how sprites, maps and sound reach a Godot game. |
 | [`docs/verification.md`](verification.md) | The matrix that maps every framework, game and toolchain feature to the test that proves it, plus how to run everything and the known harmless noise. |
 | [`docs/adr/`](adr/README.md) | The index and format of godotgo's architecture decisions — the choices that are hard to reverse, recorded in the PR that makes them. |
 | [`docs/amendments/`](amendments/README.md) | The append-only log of numbered amendments to godotgo's constitution, with each record's status and what it affects. |

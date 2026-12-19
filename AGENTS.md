@@ -29,13 +29,15 @@ tools/test.sh [project] [filter]     # headless suites in each project's tests/u
 tools/smoke.sh [project]             # windowless boot of each game's main scene; fails on any error or warning
 tools/run.sh <project> [scene]       # play with a window
 tools/export.sh <project> [preset]   # release build (needs export templates: use tools/docker.sh export)
-tools/new_game.sh <slug> --title T   # scaffold a game from templates/blank and verify it
+tools/new_game.sh <slug> --title T [--template pixel]   # scaffold from templates/blank (or pixel) and verify it
 python3 tools/gen_assets.py [project]       # regenerate every placeholder sprite, sound and mesh
 python3 tools/gen_framework_api.py [--check] # regenerate docs/reference/framework-api.md
 python3 tools/docs_index.py --write         # regenerate the docs index in docs/README.md
 python3 -m unittest discover -s tests -v    # the tests of the three generators above; no Godot needed
 tools/mm.sh <file.ptex> [out]        # Material Maker export via Docker
 tools/godot_ai.sh doctor|status|edit <project>   # the live-editor MCP bridge
+tools/install_studio.sh [--list|--force|--uninstall] [tool ...]   # the pinned retro toolkit (tools/studio-tools.tsv)
+tools/studio.sh <tool>|doctor|godot <project>|addon <importer> <project>|desktop   # run and wire it
 tools/godot.sh --headless --path <project> --script res://addons/godotgo/tools/new_uid.gd   # a real uid://
 tools/<script>.sh --help             # any script's usage, without running anything (godot.sh passes it to Godot)
 tests/test_cli.sh                    # the scripts' command-line contract, no Godot needed; verify.sh runs it
@@ -67,6 +69,7 @@ Optional lint and format: `python3 -m venv .venv && .venv/bin/pip install "gdtoo
 | `games/cascade/` | Collapse puzzle: pooled tile views, a board state machine, levels from ASCII or a seed |
 | `games/shellkeep/` | 3D dungeon crawl that teaches the command line: a shell and filesystem as pure logic, rooms drawn from data, a port kit in `port/` |
 | `templates/blank/` | What `tools/new_game.sh` copies to start a new game |
+| `templates/pixel/` | The retro action-RPG template (`--template pixel`): pixel-perfect settings pinned by `test_pixel_contract.gd` |
 | `tools/` | The project-aware scripts above ([tools/README.md](tools/README.md)) |
 | `tests/` | The tooling's own tests, no Godot needed: `test_cli.sh` (the tools' command-line contract, run against stand-in engines in a scratch copy of `tools/`) and `test_tools.py` (stdlib `unittest`: the asset, docs-index and API generators, run by `ci.yml`'s `standard` job) |
 | `docker/` | The toolchain image and the Material Maker image |
@@ -74,6 +77,7 @@ Optional lint and format: `python3 -m venv .venv && .venv/bin/pip install "gdtoo
 | `features/`, `verify/` | The fleet feature index and verification scenarios |
 | `.claude/` | Settings, the edit hook, subagents and skills |
 | `vendor/` | Third-party addons fetched by an installer (gitignored) |
+| `.studio-bin/` | The retro toolkit's apps and launchers from `tools/install_studio.sh` (gitignored); see [docs/retro-studio.md](docs/retro-studio.md) |
 
 What each sample game proves about the framework is in [docs/verification.md](docs/verification.md).
 
@@ -112,10 +116,11 @@ The framework's classes are `Session` (the round lifecycle; each game registers 
 - **Doc comments are the API reference.** Public framework members carry `##` doc comments; after changing one, run `python3 tools/gen_framework_api.py` and commit the result.
 - **Sidecars:** Godot 4.4+ writes a `.gd.uid` next to every script and `.import` files next to every asset. Commit them. Never commit `.godot/`.
 - **Hand-written `.tscn`/`.tres`** need a real `uid://` from `new_uid.gd`. A generated one is 13 characters or fewer; longer invented values are silently accepted through 64-bit wraparound and then rewritten the first time the editor saves. `load_steps` equals the number of `ext_resource` plus `sub_resource` entries, plus one.
-- **Placeholder art is generated, never drawn:** `tools/gen_assets.py` writes every sprite, sound effect and mesh, byte-identically on every machine, and CI fails if the committed files differ from a fresh run. Add a new game's assets as a `@project` function there.
+- **Placeholder art is generated, never drawn:** `tools/gen_assets.py` writes every placeholder sprite, sound effect and mesh, byte-identically on every machine, and CI fails if the committed files differ from a fresh run. Add a new game's placeholders as a `@project` function there. A game may also commit **authored** assets (drawn, composed, recorded or AI-generated) like any other file; `gen_assets.py` never writes them and its check ignores them ([amendment 0003](docs/amendments/0003-authored-and-ai-assets.md)). Keep each one's editable source beside its export where you can.
 - **GDScript style:** tabs, static typing (`:=`, typed parameters and returns), `&"name"` for actions and signals, `^"Path"` for node paths, `@export_range` for tunables, `get_node_or_null` where absence is legal, `##` doc comments on public members.
 - **Member order** (enforced by `gdlint`): signals, constants, exports, public vars, private vars, `@onready` vars, then methods. `StringName` arrays sort by hash rather than text, so sort on `String(a) < String(b)` when order matters.
 - **Physics layers** are the same in every game: 1 `world`, 2 `player`, 3 `pickups`, 4 `triggers`, game-specific layers from 5 up. Declare them in `project.godot` `[layer_names]` before using them.
+- **Studio tools are pinned like the engine.** Every one is a row in `tools/studio-tools.tsv` with its SHA-256; bump version, URL and checksum together. A Godot importer a game depends on is copied into that game with `tools/studio.sh addon` (committed, with `VENDORED.txt`), never linked, because CI must be able to import its maps.
 - Values sampled after `move_and_slide()` have already been zeroed by the slide; read landing speed before the call, as both character controllers do.
 
 ## AI integration and the live-editor bridge

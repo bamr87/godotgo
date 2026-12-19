@@ -34,7 +34,7 @@ These missions set the course; they do not claim the work is finished. They serv
 
 **Non-goals**
 
-- Hand-drawn art (placeholder assets are generated)
+- Hand-drawn art in the sample games and templates (their placeholder assets are generated); a game may commit authored or AI-generated art ([amendment 0003](docs/amendments/0003-authored-and-ai-assets.md))
 - Making the optional Godot AI editor bridge a build input
 
 ## 4. Core features (current)
@@ -42,6 +42,7 @@ These missions set the course; they do not claim the work is finished. They serv
 - Framework addon with zero-dependency test runner
 - Sample games: orb-run, leap, swarm, shift, cascade, shellkeep
 - Tools: install_godot, verify, run, export, new_game
+- Retro studio toolkit and a pixel-art game template ([docs/retro-studio.md](docs/retro-studio.md))
 - Generated placeholder sprites/sounds/meshes (`tools/gen_assets.py`) checked in CI
 - Docker image and CI verifying every project in parallel
 - Claude Code settings, hooks, subagents and skills
@@ -64,6 +65,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | [GODOTGO-009](features/features.yml) | Shellkeep: a 3D dungeon crawl that teaches the command line | shipped | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | TBD |
 | [GODOTGO-010](features/features.yml) | Shellkeep as the engine for command-line dungeons, with a web build | planned | [`games/shellkeep`](games/shellkeep) · [`games/shellkeep/README.md`](games/shellkeep/README.md) | FR5 |
 | [GODOTGO-011](features/features.yml) | Parallax backgrounds | shipped | [`framework/addons/godotgo/util/parallax.gd`](framework/addons/godotgo/util/parallax.gd) · [`docs/framework.md`](docs/framework.md) | TBD |
+| [GODOTGO-012](features/features.yml) | Retro studio toolkit | shipped | [`tools/studio.sh`](tools/studio.sh) · [`docs/retro-studio.md`](docs/retro-studio.md) | FR6 |
+| [GODOTGO-013](features/features.yml) | Pixel-art game template | shipped | [`templates/pixel`](templates/pixel) · [`docs/retro-studio.md`](docs/retro-studio.md) | FR7 |
 
 **Requirement → feature trace**
 
@@ -75,6 +78,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 | FR4 | GODOTGO-007 |
 | §1.1 | GODOTGO-008 |
 | FR5 | GODOTGO-010 |
+| FR6 | GODOTGO-012 |
+| FR7 | GODOTGO-013 |
 <!-- features:end -->
 
 ## 5. Requirements
@@ -84,6 +89,8 @@ Every user-facing capability has a stable id in the feature catalog [`features/f
 - FR1: `tools/verify.sh` checks engine-version pins, tests and smoke-boots every project
 - FR2: `tools/new_game.sh` returns only verified scaffolds
 - FR3: CI fails if regenerated assets differ from committed ones
+- FR6: `tools/install_studio.sh` installs a retro pixel-art toolkit (pixel, map, music and sound editors, prototyping engines, Godot map importers) from one manifest, refusing any download whose SHA-256 does not match, without writing outside the workspace
+- FR7: `tools/new_game.sh --template pixel` scaffolds a verified game whose pixel-perfect display settings and gamepad bindings are pinned by its own tests
 - FR4 (planned): Games can import AI-generated character sprite sheets (8 directions, multi-state animations) produced by [PerfectPixel Studio](https://github.com/gykim80/perfectpixel-studio) as `SpriteFrames` without hand editing
 - FR5 (planned): `games/shellkeep` is an engine for command-line dungeons: it plays a dungeon supplied as data (rooms, files, processes, quests and encounters) and exports a static web build of it, so a dungeon sourced from bashcrawl can be distributed by Rewind Arcade
 

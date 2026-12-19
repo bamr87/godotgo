@@ -1,0 +1,23 @@
+# __GAME_TITLE__
+
+> __GAME_DESC__
+
+Created from `templates/pixel` by `tools/new_game.sh`: a top-down retro action-RPG starting point.
+
+```bash
+tools/run.sh __GAME_SLUG__          # play
+tools/verify.sh __GAME_SLUG__       # check, test and smoke
+tools/studio.sh godot __GAME_SLUG__ # open it in the pinned editor
+```
+
+What the template sets up:
+
+- **Pixel-perfect display.** A 320×180 world drawn at a whole multiple of its size (6× on 1080p, 4× on a Steam Deck with 20 extra rows rather than black bars), nearest filtering, snapped 2D transforms, no font smoothing and the Compatibility renderer. `tests/unit/test_pixel_contract.gd` fails if any of them drifts.
+- **Keyboard and gamepad.** `move_*` (WASD, arrows, d-pad, left stick), `attack` (J, Space, X), `interact` (E, Enter, A), `dash` (K, Shift, B), `pause` (Esc, Start), `restart` (R, Back).
+- **Rules in the session.** `scripts/game.gd` adds hearts, an invulnerability window after each hit and collectibles to the framework's `Session`.
+- **A player.** `scripts/player.gd`: 8-way movement, 4-way facing for sprite sheets, a dash with a cooldown, and an `attacked` signal to hang a hitbox on.
+- **Physics layers** 5 `enemies`, 6 `hitboxes`, 7 `hurtboxes` on top of the workspace's shared 1–4.
+
+The studio toolkit ([docs/retro-studio.md](../../docs/retro-studio.md)) supplies the rest: Pixelorama or LibreSprite for sprites, LDtk or Tiled for maps (`tools/studio.sh addon ldtk-importer __GAME_SLUG__` brings the importer in), Furnace and rFXGen for music and sound.
+
+The framework lives in `addons/godotgo`, symlinked to `framework/addons/godotgo`.

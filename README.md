@@ -18,6 +18,7 @@ The repository root is not a Godot project. Each project is a directory with its
 - A pinned Godot 4.7.2 shared by the host, the Docker image and CI
 - Generated placeholder sprites, sounds and meshes
 - Claude Code integration (settings, hooks, subagents, skills) to build and improve games
+- A pinned retro studio toolkit (pixel, map, chiptune and sound tools, three retro engines, Godot map importers) and a pixel-art action-RPG template
 
 ## Quick start
 
@@ -80,6 +81,20 @@ python3 tools/gen_assets.py leap     # one
 
 3D materials come from [Material Maker](docs/material-maker.md) through a headless Docker export.
 
+## Retro studio toolkit
+
+For retro pixel-art games, one command installs a pinned, checksum-verified kit into the workspace (nothing outside it, so SteamOS's read-only root is never touched): Pixelorama and LibreSprite for sprites, LDtk and Tiled for maps, Furnace and rFXGen for music and sound, LÖVE, TIC-80 and Pyxel for prototypes, and the Godot importers for Tiled and LDtk maps.
+
+```bash
+tools/install_studio.sh                                   # the whole kit
+tools/studio.sh doctor                                    # every tool starts
+tools/new_game.sh my-rpg --template pixel --title "My RPG"   # pixel-perfect action-RPG starter
+tools/studio.sh pixelorama                                # launch any tool
+tools/studio.sh addon yati my-rpg                         # bring the Tiled importer into a game
+```
+
+[docs/retro-studio.md](docs/retro-studio.md) covers each tool, the template and the path from each tool into a game.
+
 ## AI-assisted development
 
 [docs/ai-development.md](docs/ai-development.md) covers the whole setup. The short version:
@@ -113,7 +128,7 @@ It is optional and gitignored: nothing about a checkout, a test run or CI change
 framework/     the shared addon (addons/godotgo) plus its own tests
 vendor/        third-party addons fetched by an installer (gitignored)
 games/         orb-run, leap, swarm, shift, cascade
-templates/     what tools/new_game.sh copies to start a new game
+templates/     what tools/new_game.sh copies to start a new game: blank, and pixel for retro games
 tools/         project-aware scripts: verify, check, test, run, export, scaffold, Claude, Docker
 tests/         Godot-free tests of the tooling (stdlib unittest), run by CI
 docker/        the container CI and contributors use

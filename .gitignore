@@ -37,3 +37,7 @@ vendor/
 /framework/addons/godot_ai
 /games/*/addons/godot_ai
 /templates/*/addons/godot_ai
+
+# The retro studio toolkit fetched by tools/install_studio.sh (apps, launchers,
+# download cache). Godot addons it fetches land in vendor/, ignored above.
+.studio-bin/
