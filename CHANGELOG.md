@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/bamr87/godotgo/compare/v0.4.1...v0.5.0) (2026-12-19)
+
+
+### Added
+
+* **cascade:** price the group under the cursor before it is popped ([d8bc418](https://github.com/bamr87/godotgo/commit/d8bc4186beeee489bd41ea9a91ec67abfc7f1020))
+* **studio:** pinned retro pixel-art toolkit and pixel game template ([c7653bb](https://github.com/bamr87/godotgo/commit/c7653bb17f9d54dfb64a48e5fb3025de0fb48b45))
+
 ## [0.4.1](https://github.com/bamr87/godotgo/compare/v0.4.0...v0.4.1) (2026-12-11)
 
 
